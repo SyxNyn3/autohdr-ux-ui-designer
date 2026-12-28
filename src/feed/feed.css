@@ -1,0 +1,305 @@
+/* OutputFeed's shared module lives in editor-base.css. These rules cover
+   the additional sample types, local sharing, and inspecting a photo. */
+.kit-feed-inputs {
+  margin-left: 12px;
+  color: #8eecdd;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.kit-feed-inputs:hover {
+  text-decoration: underline;
+}
+/* Active filter chips under the feed toolbar. */
+.kit-feed-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 10px;
+}
+.kit-feed-chip {
+  border: 1px solid #ffffff2e;
+  background: #ffffff10;
+  color: #b7fff4;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.kit-feed-chip:hover {
+  background: #ffffff1f;
+}
+/* Long tool lists inside the filter sheet scroll instead of growing it. */
+.kit-feed-filter-gap {
+  margin-top: 18px;
+}
+.kit-feed-tool-list {
+  max-height: 220px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Creator leaderboard modal. */
+.kit-feed-board-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.kit-feed-board-head h2 {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.kit-feed-board-sub {
+  color: #ffffff80;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.kit-feed-board-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 10px;
+}
+.kit-feed-board-tab {
+  border: 1px solid #ffffff2e;
+  background: transparent;
+  color: #ffffffa6;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.kit-feed-board-tab-on {
+  background: #ffffff14;
+  color: #b7fff4;
+  border-color: #63e5d466;
+}
+.kit-feed-board-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.kit-feed-board-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 6px;
+  border-radius: 12px;
+}
+.kit-feed-board-row:nth-child(odd) {
+  background: #ffffff08;
+}
+.kit-feed-board-rank {
+  width: 26px;
+  text-align: center;
+  color: #8eecdd;
+  font-weight: 600;
+  font-size: 14px;
+}
+.kit-feed-board-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+.kit-feed-board-avatar-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff1c;
+  color: #b7fff4;
+  font-size: 14px;
+}
+.kit-feed-board-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+.kit-feed-board-name small {
+  color: #ffffff66;
+  font-size: 12px;
+}
+.kit-feed-board-new {
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #030505;
+  background: #63e5d4;
+  border-radius: 999px;
+  padding: 2px 7px;
+  margin-left: 8px;
+  vertical-align: 1px;
+}
+.kit-feed-board-score {
+  font-weight: 600;
+  color: #b7fff4;
+  font-size: 15px;
+}
+.kit-feed-board-empty {
+  color: #ffffff80;
+  padding: 18px 6px;
+  text-align: center;
+}
+.kit-feed-share {
+  border-radius: 12px;
+  width: 100%;
+  background: #ffffff0d;
+  padding: 10px;
+  font-size: 13px;
+}
+.kit-feed-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+.kit-feed-zoom,
+.kit-feed-output {
+  width: 100%;
+  height: 100%;
+  background: #030505;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+}
+.kit-feed-zoom-tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 14px;
+}
+.kit-feed-zoom-viewport {
+  flex: 1;
+  width: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.kit-feed-zoom-viewport img {
+  display: block;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+.kit-feed-output pre {
+  width: min(60ch, 100%);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 70%;
+  overflow: auto;
+  color: #ffffffb0;
+  font-size: 14px;
+}
+.kit-feed-output audio {
+  max-width: 100%;
+}
+@media (max-width: 767px) {
+  .kit-live-feed [class*="__identity"] > p {
+    display: flex;
+    align-items: baseline;
+  }
+  .kit-live-feed [class*="__identityRow"] {
+    padding-right: 112px;
+  }
+  .kit-live-feed [class*="__creatorLine"] {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 767px) {
+  /* Reserve the right edge for the vertical reaction controls. */
+  .kit-live-feed [class$="__timeline"] {
+    width: calc(100% - 48px);
+  }
+  .kit-live-feed [class$="__playbackButtons"] {
+    right: 52px;
+  }
+  .kit-live-feed [class$="__identity"] > p > span {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .kit-live-feed [class$="__creatorLine"] {
+    overflow: hidden;
+  }
+  .kit-live-feed [class$="__tryButton"] {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 374px) {
+  .kit-live-feed [class$="__sampleBadge"] {
+    display: none;
+  }
+}
+@media (max-width: 344px) {
+  .kit-live-feed [class$="__avatar"] {
+    display: none;
+  }
+}
+
+/* Featured-this-week spotlight card inside the leaderboard modal. */
+.kit-feed-spot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 6px;
+  padding: 10px;
+  border: 1px solid #63e5d433;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #63e5d414, #ffffff08 60%);
+}
+.kit-feed-spot-thumb {
+  width: 44px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex: none;
+}
+.kit-feed-spot-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.kit-feed-spot-tag {
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #030505;
+  background: #63e5d4;
+  border-radius: 999px;
+  padding: 2px 8px;
+  align-self: flex-start;
+}
+.kit-feed-spot-body strong {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kit-feed-spot-body small {
+  color: #ffffff80;
+  font-size: 12px;
+}
+.kit-feed-spot-go {
+  flex: none;
+  border: 1px solid #63e5d466;
+  background: transparent;
+  color: #b7fff4;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.kit-feed-spot-go:hover {
+  background: #63e5d414;
+}
