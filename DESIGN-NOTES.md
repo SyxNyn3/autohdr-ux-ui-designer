@@ -236,6 +236,31 @@ Cross-cutting, because it's the product's domain:
    design (`grid-area: 1/1`). The links now stack centered under the title at
    every width, matching the existing ≤1100px layout.
 
+## Round 6 — ambient line fix + navigation polish
+
+4. **Card-title shimmer scoped to coming-soon cards only**
+   (`src/shared/listing/components/model-card-appearance.js`,
+   `src/shared/listing/components/ModelCard.jsx`) — the kit's
+   `.coming-soon-title` class carries an infinite `coming-soon-sheen`
+   light sweep, but it was wired into the shared title class, so *every*
+   catalog card title shimmered continuously; overlapping sweeps in grids
+   read as a flickering line. The class now applies only when
+   `family.comingSoon` is true — unused in today's catalog, so all titles
+   render solid white.
+5. **Ambient particle column widened** (`src/chrome.jsx`) — the fixed
+   `RisingStars` background canvas was `w-150` (600px) centered, so all 60
+   rising particles were confined to a narrow vertical strip behind the
+   content. Seen through the glass/translucent cards it read as a
+   flickering vertical line down the middle of every page — the "glitch"
+   reported on both catalog and detail views. The canvas is now `w-full`,
+   spreading the same particles across the whole viewport where they read
+   as ambient texture instead of a line.
+6. **Tab switches always land at the top** (`EditLanding.jsx`) — desktop
+   catalog navigation previously kept the old scroll position, so switching
+   Studio tabs could drop the user mid-page. `router.push` now scrolls to
+   top on every catalog navigation (tabs, categories, sort), matching the
+   mental model that a new destination starts at its intro.
+
 ## Bounty demands checklist
 
 | Demand | Status |

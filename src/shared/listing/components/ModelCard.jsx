@@ -283,7 +283,8 @@ function ModelCard({
       data-slot="model-card-title"
       className={clsx(
         card.title,
-        "line-clamp-1 shrink"
+        "line-clamp-1 shrink",
+        isComingSoon && "coming-soon-title"
       )}
     >
                     {baseTitle ?? selected.title}
@@ -337,7 +338,8 @@ function ModelCard({
       data-slot="model-card-title"
       className={clsx(
         card.title,
-        "line-clamp-1"
+        "line-clamp-1",
+        isComingSoon && "coming-soon-title"
       )}
     >
                   {selected.title}

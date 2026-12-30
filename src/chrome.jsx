@@ -129,7 +129,10 @@ function RisingStars() {
       observer.disconnect();
     };
   }, []);
-  return <canvas aria-hidden="true" ref={ref} className="mx-auto h-full w-150 max-w-full" />;
+  // Full-width canvas: particles spread across the viewport. The old centered
+  // w-150 column concentrated all 60 dots into a 600px strip, which read as a
+  // flickering vertical line behind the glass cards.
+  return <canvas aria-hidden="true" ref={ref} className="h-full w-full" />;
 }
 
 export function Chrome({tab, detail, sideNav}) {

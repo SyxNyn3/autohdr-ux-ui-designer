@@ -43,9 +43,10 @@ function EditLanding() {
   const navigate = (tab, nextCategory, nextSort = sort) => {
     router.push(
       editLandingHref(params.toString(), tab, nextCategory, nextSort),
-      {
-        scroll: isMobile && nextCategory !== void 0
-      }
+      // Always land at the top: switching destinations (or refining a
+      // category/sort) should show the intro and first row of results, not
+      // wherever the previous page left the scroll position.
+      { scroll: true }
     );
   };
   // Same guard the horizontal Tabs applied: leaving New Upload mid-edit asks

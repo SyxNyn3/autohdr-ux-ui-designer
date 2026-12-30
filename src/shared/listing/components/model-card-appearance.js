@@ -9,7 +9,7 @@ const modelCardAppearance = {
   gridMedia: "md:aspect-[2/1] md:h-auto md:shrink-0",
   content: "flex w-full items-center justify-between gap-1 px-3 pb-1.5 pt-2",
   gridContent: "md:min-h-22 md:flex-1 md:items-start",
-  title: "min-w-0 body-text-18-24 coming-soon-title",
+  title: "min-w-0 body-text-18-24",
   description: "line-clamp-1 body-text-16-20 text-white/60 max-md:line-clamp-2 max-md:[overflow-wrap:anywhere]",
   labels: "absolute top-3 right-3 z-20 flex items-center gap-1.5 empty:hidden max-md:flex-col max-md:items-end max-md:gap-1",
   label: "min-w-0! px-4! whitespace-nowrap max-md:h-6 max-md:px-2.5!",
