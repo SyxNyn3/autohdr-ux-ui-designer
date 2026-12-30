@@ -311,7 +311,7 @@ Cross-cutting, because it's the product's domain:
 | Phone and desktop | Done — verified at ~460px and desktop widths |
 | Vertical recording: room for affiliate's face | Done — mobile feed keeps ~190px + safe-area clear of media; identity/actions/dots sit above that zone |
 | Simulate uploads/results with included files | Done — uploads/generation/auth/billing stay disabled per `AGENTS.md`; publish/draft/library are labeled simulations |
-| One public link, no sign-in | **Pending** — needs deployment (GitHub Pages once the repo is public, or any static host) |
+| One public link, no sign-in | Done — live at https://syxnyn3.github.io/autohdr-ux-ui-designer/ (GitHub Pages, `main` branch) |
 
 ## Verification performed
 
