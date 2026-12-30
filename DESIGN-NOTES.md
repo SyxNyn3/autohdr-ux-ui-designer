@@ -260,6 +260,17 @@ Cross-cutting, because it's the product's domain:
    Studio tabs could drop the user mid-page. `router.push` now scrolls to
    top on every catalog navigation (tabs, categories, sort), matching the
    mental model that a new destination starts at its intro.
+7. **"Zeros and ones turn into a house" hero** (`src/binary-house.jsx`,
+   mounted in `EditLanding.jsx` above the New Upload dropzone) — the
+   signature motion on autohdr.com's signed-out homepage (README: "watch
+   the zeros and ones turn into a house"), recreated as a canvas: a field
+   of flickering binary digits sweeps left→right into a real listing
+   exterior (`media/c03-05.jpg`, the catalog's "Exterior and sky") rendered
+   in 0s and 1s luminance-mapped bright→dim, holds, dissolves, and loops
+   (~9s cycle). Falls back to a drawn house silhouette if the photo fails,
+   and renders one still assembled frame under `prefers-reduced-motion`.
+   Sits in a hero band matching the upload column width at every
+   breakpoint, directly above Browse Files / Dropbox / Google Drive.
 
 ## Bounty demands checklist
 

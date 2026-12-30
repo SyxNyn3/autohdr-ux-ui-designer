@@ -186,3 +186,27 @@
     display: none;
   }
 }
+
+/* "Zeros and ones turn into a house" hero above the New Upload dropzone.
+   Matches the upload tour's column width at every breakpoint. */
+.binary-hero {
+  width: calc(100% - 80px);
+  max-width: 1000px;
+  height: clamp(200px, 36vh, 360px);
+  margin: 32px auto 0;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+.binary-hero canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 1023px) {
+  .binary-hero { width: calc(100% - 48px); }
+}
+@media (max-width: 767px) {
+  .binary-hero { width: calc(100% - 32px); height: clamp(180px, 30vh, 280px); }
+}
