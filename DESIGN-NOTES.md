@@ -343,7 +343,12 @@ Cross-cutting, because it's the product's domain:
   deep link, address filter isolating a published post, localStorage
   persistence across reloads, comment posting → count update → localStorage,
   seeded comment threads, address input syncing between slot grid and shot
-  list on the Five Shot preset.
+  list on the Five Shot preset. Full matrix pass with the local Evanston
+  listing: all five tool kinds (multi-slot video preset, 2-slot video
+  preset, video template, photo preset, photo model) filled with real
+  listing photos + address, saved, and verified restoring after reloads
+  and cross-navigation; Library shows "Shoot saved" badges and correct
+  card counts.
 - Mobile widths (~460px) checked on feed, detail and marketplace; the
   affiliate-face safe area preserved.
 
