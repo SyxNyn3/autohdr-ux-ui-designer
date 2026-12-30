@@ -48,6 +48,26 @@ export function SideNav({ selectedId, onPick }) {
   const [collapsed, setCollapsed] = useState(() => {
     try { return localStorage.getItem(COLLAPSED_KEY) === "1"; } catch { return false; }
   });
+  // Tablet and phone: the rail becomes an off-canvas drawer behind a
+  // left-edge tab, so every Studio destination stays one tap away no
+  // matter how far the page is scrolled.
+  const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const close = () => setMobileOpen(false);
+    const key = (event) => {
+      if (event.key === "Escape") close();
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("hashchange", close);
+    window.addEventListener("keydown", key);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("hashchange", close);
+      window.removeEventListener("keydown", key);
+    };
+  }, [mobileOpen]);
   // Immersive views (tool detail, live feed) are position:fixed shells, so
   // their CSS needs the rail width as a data attribute on <html>.
   useEffect(() => {
@@ -69,13 +89,14 @@ export function SideNav({ selectedId, onPick }) {
       </>
     );
     return href ? (
-      <a key={id} className="kit-side-item" href={href} aria-current={current ? "page" : undefined}>{inner}</a>
+      <a key={id} className="kit-side-item" href={href} aria-current={current ? "page" : undefined} onClick={() => setMobileOpen(false)}>{inner}</a>
     ) : (
-      <button key={id} type="button" className="kit-side-item" aria-current={current ? "page" : undefined} onClick={() => onPick(id)}>{inner}</button>
+      <button key={id} type="button" className="kit-side-item" aria-current={current ? "page" : undefined} onClick={() => { setMobileOpen(false); onPick(id); }}>{inner}</button>
     );
   };
   return (
-    <aside className="kit-side" data-collapsed={collapsed} aria-label="Create destinations">
+    <>
+      <aside className="kit-side" data-collapsed={collapsed} data-open={mobileOpen} aria-label="Create destinations">
       <div className="kit-side-head">
         <span className="kit-side-title">Studio</span>
         <button
@@ -92,7 +113,7 @@ export function SideNav({ selectedId, onPick }) {
         {EDIT_LANDING_TABS.map((tab) => item(tab.id, tab.label, SIDE_ICONS[tab.id], null))}
         {item("library", "My Library", SIDE_ICONS.library, "#/library")}
         <p className="kit-side-group">Explore</p>
-        <a className="kit-side-item" href="#/feed/shoot" aria-current={location.hash.startsWith("#/feed") ? "page" : undefined}>
+        <a className="kit-side-item" href="#/feed/shoot" aria-current={location.hash.startsWith("#/feed") ? "page" : undefined} onClick={() => setMobileOpen(false)}>
           {FEED_ICON}
           <span className="kit-side-label">Live Feed</span>
         </a>
@@ -111,6 +132,22 @@ export function SideNav({ selectedId, onPick }) {
           </span>
         ))}
       </nav>
-    </aside>
+      </aside>
+      {mobileOpen && <div className="kit-side-backdrop" onClick={() => setMobileOpen(false)} aria-hidden="true" />}
+      <button
+        type="button"
+        className="kit-side-trigger"
+        aria-expanded={mobileOpen}
+        aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+        onClick={() => setMobileOpen((value) => !value)}
+      >
+        {mobileOpen ? (
+          <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5.8 5.8 12.2 12.2M5.8 12.2 12.2 5.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
+        ) : (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        )}
+        <span className="kit-side-trigger-label">Menu</span>
+      </button>
+    </>
   );
 }

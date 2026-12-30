@@ -75,7 +75,7 @@ function EditLanding() {
       {isMobile ? <>
         <nav
     ref={navigationRef}
-    className={`${s.navigation} ${inMobileCategory ? s.categoryNavigation : ""}`}
+    className={`${s.navigation} kit-mobile-tabs ${inMobileCategory ? s.categoryNavigation : ""}`}
     aria-label="Create a listing"
   >
           {inMobileCategory ? <Button

@@ -132,10 +132,130 @@
     gap: 20px;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
+  /* Tablet and phone: the rail becomes an off-canvas drawer. */
   .kit-side-layout {
     display: block;
     padding: 0;
+  }
+  .kit-side {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: min(300px, 84vw);
+    height: 100dvh;
+    border-radius: 0 20px 20px 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    transform: translateX(-105%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    z-index: 120;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .kit-side[data-open="true"] {
+    transform: none;
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.8);
+  }
+  /* The persisted desktop collapse state must not shrink or iconify the
+     drawer — on small screens it always shows the full menu. */
+  .kit-side[data-collapsed="true"],
+  .kit-side[data-collapsed="true"] .kit-side-item {
+    width: auto;
+  }
+  .kit-side[data-collapsed="true"] {
+    width: min(300px, 84vw);
+  }
+  .kit-side[data-collapsed="true"] .kit-side-label,
+  .kit-side[data-collapsed="true"] .kit-side-title {
+    display: block;
+  }
+  .kit-side[data-collapsed="true"] .kit-side-item {
+    justify-content: flex-start;
+    padding: 9px 11px;
+  }
+  .kit-side[data-collapsed="true"] .kit-side-head {
+    flex-direction: row;
+    padding-bottom: 10px;
+  }
+  .kit-side[data-collapsed="true"] .kit-side-group {
+    font-size: 10px;
+    border-top: none;
+    padding-top: 0;
+  }
+  .kit-side-trigger {
+    display: inline-flex;
+    position: fixed;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 130;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 10px 12px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-left: none;
+    border-radius: 0 14px 14px 0;
+    background: rgba(10, 16, 18, 0.85);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  }
+  .kit-side-trigger:hover {
+    background: rgba(20, 30, 32, 0.92);
+  }
+  .kit-side-trigger svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  .kit-side-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 115;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+  }
+  /* While the drawer is open the edge tab steps aside; it returns the
+     moment the drawer closes (backdrop tap, Escape, item pick). */
+  .kit-side[data-open="true"] ~ .kit-side-backdrop ~ .kit-side-trigger {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .kit-side-trigger,
+  .kit-side-backdrop {
+    display: none;
+  }
+}
+
+/* Marketplace tab bar: on phones it sticks under the fixed site header so a
+   shopper halfway down a catalog can jump straight to another Studio
+   destination instead of scrolling back to the top. */
+@media (max-width: 767px) {
+  .kit-mobile-tabs {
+    position: sticky;
+    top: 68px;
+    z-index: 60;
+    margin-inline: -16px;
+    padding: 10px 16px;
+    background: linear-gradient(rgba(4, 7, 9, 0.94), rgba(4, 7, 9, 0.82));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  /* Category toolbar gets the same treatment on tablets, where the drawer
+     covers navigation but the in-page tabs still scroll away. */
+  .kit-catalog-search {
+    position: sticky;
+    top: 132px;
+    z-index: 55;
+    background: rgba(8, 12, 14, 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 }
 
@@ -163,15 +283,16 @@
 }
 
 /* Immersive views: the tool detail page and the live feed are fixed
-   full-screen shells, so the rail floats at the left and each shell shifts
-   right to make room. Mobile keeps the shell edge-to-edge. */
-.kit-immersive .kit-side {
-  position: fixed;
-  left: 24px;
-  top: 124px;
-  z-index: 45;
-}
-@media (min-width: 768px) {
+   full-screen shells, so on desktop the rail floats at the left and each
+   shell shifts right to make room. Below 1024px the same rail is the
+   off-canvas drawer instead, so the shells stay edge-to-edge. */
+@media (min-width: 1024px) {
+  .kit-immersive .kit-side {
+    position: fixed;
+    left: 24px;
+    top: 124px;
+    z-index: 45;
+  }
   html[data-side-nav="open"] .kit-immersive .dt-page,
   html[data-side-nav="open"] .kit-immersive .kit-live-feed {
     left: 268px;
@@ -179,11 +300,6 @@
   html[data-side-nav="collapsed"] .kit-immersive .dt-page,
   html[data-side-nav="collapsed"] .kit-immersive .kit-live-feed {
     left: 108px;
-  }
-}
-@media (max-width: 767px) {
-  .kit-immersive .kit-side {
-    display: none;
   }
 }
 

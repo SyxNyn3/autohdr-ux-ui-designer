@@ -328,6 +328,45 @@ Cross-cutting, because it's the product's domain:
     shot" — showing the ad as the feed's opening post makes that story
     visible in one scroll instead of implied by docs.
 
+## Round 9 — responsive navigation overhaul
+
+13. **SideNav becomes an off-canvas drawer ≤1023px** (`src/side-nav.jsx`,
+    `src/sidebar.css`) — the Studio rail (New Upload, Photo Models, Video
+    Templates, Photo Presets, Video Presets, My Library, Live Feed) used to
+    disappear entirely on phones/tablets, forcing users to hunt for the
+    burger menu — which only holds site-level links (most disabled per the
+    no-auth rule). Now a slim "Menu" tab sits on the left screen edge at
+    every scroll position; tapping slides the full rail in over a blurred
+    backdrop. It closes on backdrop tap, Escape, hash change, or any item
+    pick, locks body scroll while open, and always renders expanded (the
+    persisted desktop collapse state is neutralized so labels never hide).
+    Immersive shells (feed, tool detail) and the marketplace all share the
+    same component, so the drawer is available everywhere. *Why:* "switch
+    destination mid-scroll" is the core mobile job; a persistent edge tab
+    is the pattern users already know (Material nav drawer).
+14. **Sticky marketplace tab bar ≤767px** (`EditLanding.jsx`,
+    `sidebar.css`) — the horizontal New Upload / Photo Models / Video
+    Templates / Photo Presets / Video Presets tabs now stick under the
+    fixed site header (~68px) with a blurred gradient, so switching
+    destinations never requires scrolling back to the top.
+15. **Search on every mobile category + sticky** (`CatalogBrowser.jsx`,
+    `sidebar.css`) — the search field previously rendered only inside the
+    results view, which on phones is hidden behind the category grid — so
+    it only appeared on Photo Models. It now renders above the grid on
+    every kind; typing immediately swaps the grid for matching results.
+    On phones it also sticks below the tab bar while scrolling results.
+
+### Responsive breakpoint map (final)
+
+- **≥1024px (desktop):** unchanged — sticky side rail in the marketplace,
+  floating rail on immersive pages, full top nav.
+- **768–1023px (tablet):** same layout as desktop, but the rail is the
+  drawer; immersive shells stay edge-to-edge (content offsets now only
+  apply ≥1024px).
+- **≤767px (phone):** horizontal sticky tab bar on the marketplace,
+  drawer via the edge tab on immersive pages, sticky search, single-
+  column catalog, mobile bottom dock — all verified at ~460px.
+
 ## Bounty demands checklist
 
 | Demand | Status |

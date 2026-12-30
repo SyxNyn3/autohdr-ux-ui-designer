@@ -47,10 +47,32 @@ function CatalogBrowser({
       .toLowerCase()
       .includes(needle);
   });
-  const showCategories = isMobile && kind !== "models" && !hasCategory;
+  // On phones the catalog opens on a category grid; typing in the search
+  // field jumps straight to matching results instead of the grid.
+  const showCategories = isMobile && kind !== "models" && !hasCategory && !needle;
   const visibleResults = isMobile || expanded ? results : results.slice(0, COLLAPSED_MODEL_COUNT);
   return <div className={s.contents}>
       {(!isMobile || kind === "models" || showCategories) && <CatalogIntro kind={kind} />}
+      {!isMobile && <CatalogCategoryToolbar
+    kind={kind}
+    category={selectedCategory}
+    onCategory={onCategory}
+    sort={sort}
+    onSort={onSort}
+  />}
+      <div className="kit-catalog-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={`Search ${familyLabels[kind].toLowerCase()} by name or creator`}
+          aria-label={`Search ${familyLabels[kind].toLowerCase()}`}
+        />
+        {query && (
+          <button type="button" aria-label="Clear search" onClick={() => setQuery("")}>×</button>
+        )}
+      </div>
       {showCategories ? <section aria-label={CATALOG_CATEGORY_TITLES[kind]}>
           <CatalogCategoryGrid
     kind={kind}
@@ -58,26 +80,6 @@ function CatalogBrowser({
     onCategory={onCategory}
   />
         </section> : <>
-          {!isMobile && <CatalogCategoryToolbar
-    kind={kind}
-    category={selectedCategory}
-    onCategory={onCategory}
-    sort={sort}
-    onSort={onSort}
-  />}
-          <div className="kit-catalog-search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={`Search ${familyLabels[kind].toLowerCase()} by name or creator`}
-              aria-label={`Search ${familyLabels[kind].toLowerCase()}`}
-            />
-            {query && (
-              <button type="button" aria-label="Clear search" onClick={() => setQuery("")}>×</button>
-            )}
-          </div>
           <section
     className={s.library}
     aria-label={`${familyLabels[kind]} examples`}
