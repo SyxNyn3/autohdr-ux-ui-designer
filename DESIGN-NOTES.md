@@ -293,6 +293,15 @@ Cross-cutting, because it's the product's domain:
    flows treat them uniformly. *Why:* `README.md` says inputs can be "text,
    video, audio, a number, a yes/no choice, a link" — the UI now proves it
    scales past photos, on the exact preset Matt's brief spotlights.
+10. **Local test listing** (`media/listings/`, gitignored) — 18 real MLS
+    photos of 4314 Evanston Blvd N, North Charleston SC pulled from the
+    syndicated listing (Zillow itself is bot-walled) so the designer can
+    run the recreate flow with an actual house shoot. They join every
+    "Choose a sample photo" picker only when the URL carries `?listing=1`
+    (e.g. `#/video-presets/…?listing=1`), so the public build never
+    references files it doesn't ship. Pair them with the preset's new
+    address slot for the walkthrough's exact house-photo + address
+    scenario.
 
 ## Bounty demands checklist
 

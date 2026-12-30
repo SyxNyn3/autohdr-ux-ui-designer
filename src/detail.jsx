@@ -16,7 +16,21 @@ import {
 import { ChevronRightIcon } from "@/shared/icons/ChevronRightIcon";
 import { CloseIcon } from "@/shared/icons/CloseIcon";
 import TOOL_FEED_MAP from "./tool-feed-map.json";
+import { useSearchParams } from "./routing";
 import "./detail.css";
+
+// Real MLS listing photos pulled into the kit for recreate testing:
+// 4314 Evanston Blvd N, North Charleston SC 29418 — the walkthrough's exact
+// scenario (house photos + the property address). They appear at the end of
+// every "Choose a sample photo" picker so slots can be filled with a real
+// shoot instead of only the bundled examples.
+const LISTING_PHOTOS = Array.from({ length: 18 }, (_, i) => ({
+  image:
+    "./media/listings/4314-evanston/photo-" +
+    String(i + 1).padStart(2, "0") +
+    ".webp",
+  name: "4314 Evanston Blvd — photo " + (i + 1),
+}));
 
 // Preserve offline layout if the original site only provides an online preview.
 const absent =
@@ -787,16 +801,24 @@ function Workspace({ asset: initialAsset, member: initialMember, tab, onBack }) 
           }));
         })
       : [];
+  const searchParams = useSearchParams();
+  // The local listing photos only join the picker when the URL opts in with
+  // ?listing=1 — they're gitignored local test files, so the public build
+  // never offers thumbnails that don't exist on the deployed site.
+  const showListing = searchParams.get("listing") === "1";
   const files =
     picker !== null && picker !== "model"
       ? [
-          ...new Set(
-            [
-              ...asset.inputs.map((input) => input.url),
-              ...catalog.filter((a) => a.kind === "models").map((a) => a.poster),
-            ].filter((url) => url && !/^https?:/i.test(url)),
-          ),
-        ].map((image, i) => ({ image, name: "Property photo " + (i + 1) }))
+          ...[
+            ...new Set(
+              [
+                ...asset.inputs.map((input) => input.url),
+                ...catalog.filter((a) => a.kind === "models").map((a) => a.poster),
+              ].filter((url) => url && !/^https?:/i.test(url)),
+            ),
+          ].map((image, i) => ({ image, name: "Property photo " + (i + 1) })),
+          ...(showListing ? LISTING_PHOTOS : []),
+        ]
       : [];
   function select(item) {
     if (picker === "model") {
