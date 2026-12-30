@@ -24,6 +24,12 @@ import {
   readPublished,
   subscribePublished,
 } from "./publish-data";
+import {
+  addComment,
+  commentsFor,
+  readCommentStore,
+  subscribeComments,
+} from "./comments-data";
 import "./feed.css";
 const FEED_DAY_MS = 864e5;
 function readLocation() {
@@ -1055,6 +1061,10 @@ function FeedActions({ post, mediaIndex }) {
   const library = useSyncExternalStore(subscribeLibrary, readLibrary, readLibrary);
   const postSaved = Boolean(library.savedPosts[post.id]);
   const [shareOpen, setShareOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [commentText, setCommentText] = useState("");
+  const commentStore = useSyncExternalStore(subscribeComments, readCommentStore, readCommentStore);
+  const thread = commentsFor(post.id, commentStore);
   const [composerPhase, setComposerPhase] = useState("compose");
   const [caption, setCaption] = useState("");
   const [address, setAddress] = useState("");
@@ -1111,6 +1121,17 @@ function FeedActions({ post, mediaIndex }) {
         >
           <ShareIcon />
           <span>Share</span>
+        </button>
+        <button
+          type="button"
+          aria-label={"Comments — " + thread.count}
+          onClick={() => {
+            setCommentText("");
+            setCommentsOpen(true);
+          }}
+        >
+          <CommentIcon />
+          <span>{thread.count || "Comment"}</span>
         </button>
         <button
           type="button"
@@ -1274,6 +1295,67 @@ function FeedActions({ post, mediaIndex }) {
           )}
         </Modal>
       )}
+      {commentsOpen && (
+        <Modal
+          open
+          onClose={() => setCommentsOpen(false)}
+          className="w-[min(440px,94vw)]"
+          contentClassName="gap-3 p-6 text-white"
+        >
+          <div className={s.filterHeading}>
+            <h2>Comments</h2>
+            <Button
+              variant="glass"
+              size="icon"
+              aria-label="Close comments"
+              onClick={() => setCommentsOpen(false)}
+            >
+              ×
+            </Button>
+          </div>
+          <ul className="kit-feed-comments">
+            {thread.all.length === 0 && (
+              <li className="kit-feed-comments-empty">
+                No comments yet — start the conversation.
+              </li>
+            )}
+            {thread.all.map((comment) => (
+              <li key={comment.id} className="kit-feed-comment">
+                <span className="kit-feed-comment-avatar" aria-hidden="true">
+                  {comment.author === "You" ? "Y" : comment.author.slice(0, 1)}
+                </span>
+                <div>
+                  <p className="kit-feed-comment-head">
+                    <strong>{comment.author}</strong>
+                    {comment.seeded && <em>· sample</em>}
+                  </p>
+                  <p>{comment.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <form
+            className="kit-feed-comment-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!commentText.trim()) return;
+              addComment(post.id, commentText);
+              setCommentText("");
+            }}
+          >
+            <input
+              type="text"
+              value={commentText}
+              onChange={(event) => setCommentText(event.target.value)}
+              placeholder="Add a comment — stays in this browser"
+              aria-label="Add a comment"
+            />
+            <Button variant="dark" size="sm" type="submit" disabled={!commentText.trim()}>
+              Post
+            </Button>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 }
@@ -1422,6 +1504,21 @@ function TrophyIcon() {
       <path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" />
       <path d="M8 5H4.5a1.5 1.5 0 0 0 0 3H8m8-3h3.5a1.5 1.5 0 0 1 0 3H16" />
       <path d="M12 13v3m-3.5 4h7l-.6-3h-5.8l-.6 3Z" />
+    </svg>
+  );
+}
+function CommentIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z" />
     </svg>
   );
 }

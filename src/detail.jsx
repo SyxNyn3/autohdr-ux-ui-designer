@@ -443,7 +443,7 @@ function DraftPreview({ asset, member, onClose }) {
     </Modal>
   );
 }
-function Panel({ asset, member, tab, onBack, change, open, selected, remove }) {
+function Panel({ asset, member, tab, onBack, change, open, selected, remove, patch }) {
   const raw = asset.inputMode === "raw",
     template = asset.kind === "templates",
     preset = asset.kind === "photo",
@@ -545,26 +545,85 @@ function Panel({ asset, member, tab, onBack, change, open, selected, remove }) {
       {video ? (
         <>
           <div className="dt-slots">
-            {slots.map((slot, i) => (
-              <button key={i} title={slot.instruction} onClick={() => (selected[i] ? remove(i) : open(i))}>
-                <span className="dt-slot-num">{i + 1}</span>
-                {selected[i] ? (
-                  <>
-                    <DetailImage src={selected[i].image} alt={slot.label} />
-                    <span className="dt-slot-close grad-border grad-white-5 before:opacity-50"><CloseIcon /></span>
-                  </>
-                ) : (
-                  <>
+            {slots.map((slot, i) =>
+              slot.kind === "address" ? (
+                <div key={i} className="dt-slot dt-slot-field" title={slot.instruction}>
+                  <span className="dt-slot-num">{i + 1}</span>
+                  <label className="dt-slot-address">
                     <span>{slot.label}</span>
-                    <small>Browse Files</small>
-                  </>
-                )}
-              </button>
-            ))}
+                    <input
+                      type="text"
+                      value={selected[i]?.value || ""}
+                      placeholder="Street, neighborhood or city"
+                      aria-label={slot.label}
+                      onChange={(e) =>
+                        patch(i, {
+                          kind: "address",
+                          name: slot.label,
+                          value: e.target.value,
+                        })
+                      }
+                    />
+                  </label>
+                  {selected[i]?.value ? (
+                    <button
+                      type="button"
+                      className="dt-slot-clear"
+                      aria-label={"Clear " + slot.label}
+                      onClick={() => remove(i)}
+                    >
+                      <CloseIcon />
+                    </button>
+                  ) : null}
+                </div>
+              ) : (
+                <button key={i} title={slot.instruction} onClick={() => (selected[i] ? remove(i) : open(i))}>
+                  <span className="dt-slot-num">{i + 1}</span>
+                  {selected[i] ? (
+                    <>
+                      <DetailImage src={selected[i].image} alt={slot.label} />
+                      <span className="dt-slot-close grad-border grad-white-5 before:opacity-50"><CloseIcon /></span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{slot.label}</span>
+                      <small>Browse Files</small>
+                    </>
+                  )}
+                </button>
+              ),
+            )}
           </div>
           {slots.length > 1 && (
             <ol className="dt-shotlist" aria-label="Shot list — the photos this preset needs, in order">
               {slots.map((slot, i) => {
+                if (slot.kind === "address") {
+                  const filled = selected[i];
+                  return (
+                    <li key={i}>
+                      <div className="dt-shotcard dt-shotcard-field">
+                        <span className="dt-shotcard-num">{i + 1}</span>
+                        <label className="dt-shotcard-address">
+                          <span className="dt-shotcard-label">{slot.label}</span>
+                          <input
+                            type="text"
+                            value={filled?.value || ""}
+                            placeholder="Street, neighborhood or city"
+                            aria-label={slot.label}
+                            onChange={(e) =>
+                              patch(i, {
+                                kind: "address",
+                                name: slot.label,
+                                value: e.target.value,
+                              })
+                            }
+                          />
+                        </label>
+                        <small>{filled?.value ? slot.instruction : "Optional — improves sun-position accuracy"}</small>
+                      </div>
+                    </li>
+                  );
+                }
                 const exampleInput =
                   (asset.inputs || []).find((input) => input.label === slot.label) ||
                   asset.inputs?.[i];
@@ -758,6 +817,13 @@ function Workspace({ asset: initialAsset, member: initialMember, tab, onBack }) 
     else next.splice(index, 1);
     pick(next);
   }
+  // Non-photo inputs (address, text, choices) write straight into the slot —
+  // no file picker involved.
+  function patch(index, item) {
+    const next = [...selected];
+    next[index] = item;
+    pick(next);
+  }
   const key = asset.id + ":" + member.key;
   // Every tool visit lands on the Library "Recently viewed" shelf.
   useEffect(() => {
@@ -785,7 +851,7 @@ function Workspace({ asset: initialAsset, member: initialMember, tab, onBack }) 
     >
       <Panel
         key={key}
-        {...{ asset, member, tab, onBack, selected, remove, open }}
+        {...{ asset, member, tab, onBack, selected, remove, open, patch }}
         change={() => open("model")}
       />
       <section className="dt-examples" data-template={template} aria-label="Asset examples">

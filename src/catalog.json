@@ -1580,6 +1580,11 @@
         "label": "Exterior and sky",
         "kind": "photo",
         "instruction": "Wide-angle exterior of the house with the sky above the house fully visible."
+      },
+      {
+        "label": "Property address",
+        "kind": "address",
+        "instruction": "Street address of the property — used to research the sun's path so the light in the montage matches the location and time of day."
       }
     ],
     "inputMode": "ports",

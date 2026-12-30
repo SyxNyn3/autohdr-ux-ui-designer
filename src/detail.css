@@ -1341,3 +1341,110 @@
   background: #63e5d41;
   color: #b7fff4;
 }
+
+/* Mixed input types: non-photo ports (address, text) render as fields inside
+   the same ordered slot/shot-list grid instead of photo pickers. */
+.dt-slot-field {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: stretch;
+  border: 1px dashed #ffffff1f;
+  backdrop-filter: blur(8px);
+  background-color: #ffffff0f;
+  border-radius: 16px;
+  padding: 12px;
+}
+.dt-slot-address {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 18px;
+}
+.dt-slot-address > span {
+  font-size: 14px;
+  line-height: 20px;
+  color: #fff;
+}
+.dt-slot-address input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #ffffff1f;
+  border-radius: 10px;
+  background: #ffffff0d;
+  color: #fff;
+  font-size: 12.5px;
+  padding: 8px 10px;
+  outline: none;
+  font-family: inherit;
+}
+.dt-slot-address input:focus {
+  border-color: #63e5d48c;
+}
+.dt-slot-address input::placeholder {
+  color: #ffffff59;
+}
+.dt-slot-clear {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid #ffffff26;
+  background: #03050599;
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+.dt-slot-clear svg {
+  width: 12px;
+  height: 12px;
+}
+.dt-shotcard-field {
+  position: relative;
+  cursor: default;
+}
+.dt-shotcard-field:hover {
+  background: #ffffff08;
+  border-color: #ffffff14;
+}
+.dt-shotcard-address {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.dt-shotcard-address .dt-shotcard-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff;
+}
+.dt-shotcard-address input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #ffffff1f;
+  border-radius: 9px;
+  background: #ffffff0d;
+  color: #fff;
+  font-size: 12px;
+  padding: 6px 9px;
+  outline: none;
+  font-family: inherit;
+}
+.dt-shotcard-address input:focus {
+  border-color: #63e5d48c;
+}
+.dt-shotcard-address input::placeholder {
+  color: #ffffff59;
+}
+.dt-shotcard-field > small {
+  grid-column: 2;
+}

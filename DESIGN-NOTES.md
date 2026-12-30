@@ -269,6 +269,31 @@ Cross-cutting, because it's the product's domain:
    Browse Files / Dropbox / Google Drive. An earlier canvas recreation
    was scrapped in favor of the genuine asset.
 
+## Round 7 — comments + mixed input types
+
+8. **Feed comments** (`src/feed/comments-data.js`, `src/feed/index.jsx`,
+   `src/feed/feed.css`) — every post's action row now has a Comment button
+   with a live count, opening a comment sheet in the same modal pattern as
+   Share. Threads combine **deterministic seeded comments** (0–3 per post,
+   hashed from the post id so they're stable across reloads, tagged "·
+   sample") with the visitor's own replies, which persist in `localStorage`
+   (`autohdr-feed-comments-v1`) as author "You" — the same honest-simulation
+   contract as publishing. *Why:* the walkthrough's core promise is that
+   photographers "love getting a ton of likes and comments"; likes existed
+   but comments — the social half of that sentence — did not.
+9. **Mixed input types on tool pages** (`src/catalog.json`,
+   `src/detail.jsx`, `src/detail.css`) — ports can now declare a `kind`
+   other than `"photo"`. The Five Shot Sunlit Architecture Montage gained a
+   sixth input, **Property address** (`kind: "address"`), matching the
+   walkthrough's signature workflow (house photo + address → sun-position
+   research). Address slots render as labeled text fields in both the
+   numbered slot grid and the shot list — same position numbers, same
+   ordering, same clear affordance — instead of photo pickers. Values store
+   in the same `selected[]` slot array, so remove/clear and future generate
+   flows treat them uniformly. *Why:* `README.md` says inputs can be "text,
+   video, audio, a number, a yes/no choice, a link" — the UI now proves it
+   scales past photos, on the exact preset Matt's brief spotlights.
+
 ## Bounty demands checklist
 
 | Demand | Status |
@@ -278,6 +303,7 @@ Cross-cutting, because it's the product's domain:
 | Creator's example + what other photographers made | Done — Examples/Outputs tabs + feed links; `sampleShares` populate "other photographers" |
 | "View examples" → posts made with that exact tool | Done — `?tool=` deep links, verified 11 posts for Five Shot |
 | Feed: share a photo, video or entire shoot | Done — all post types render; composer posts locally, copy link shares |
+| Photographers love "likes and comments" | Done — likes, star ratings, saves, and now comment threads (seeded + local replies) |
 | Friend opens it, sees who shot it, hits Recreate | Done — creator name/avatar/"Sample" badge, "Try on my shoot" → sample page |
 | Filter by tool, rating and time | Done — all three, deep-linkable, chips (plus address) |
 | New photographer noticed today | Done — leaderboard "New" badge, Featured-this-week spotlight |
@@ -296,7 +322,9 @@ Cross-cutting, because it's the product's domain:
   Library round-trip, catalog search, sidebar collapse persistence, immersive
   offsets on detail + feed, composer publish → "You're live" → `?post=pub-…`
   deep link, address filter isolating a published post, localStorage
-  persistence across reloads.
+  persistence across reloads, comment posting → count update → localStorage,
+  seeded comment threads, address input syncing between slot grid and shot
+  list on the Five Shot preset.
 - Mobile widths (~460px) checked on feed, detail and marketplace; the
   affiliate-face safe area preserved.
 
