@@ -18,7 +18,16 @@
     "inputMode": "raw",
     "credits": 1,
     "rating": 4.5,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-ember",
@@ -39,7 +48,16 @@
     "inputMode": "raw",
     "credits": 1,
     "rating": 3.1,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-ai-re-edit",
@@ -60,7 +78,15 @@
     "inputMode": "photo-batch",
     "credits": 1,
     "rating": 2.5,
-    "ratingCount": 10
+    "ratingCount": 10,
+    "needs": [
+      "Finished, edited listing photos",
+      "Straight-on, eye-level angles"
+    ],
+    "avoid": [
+      "Unedited camera raws",
+      "Screenshots or screen photos"
+    ]
   },
   {
     "id": "model-luma",
@@ -80,7 +106,16 @@
     "inputMode": "raw",
     "credits": 5,
     "rating": 2.5,
-    "ratingCount": 10
+    "ratingCount": 10,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-pure",
@@ -100,7 +135,16 @@
     "inputMode": "raw",
     "credits": 5,
     "rating": 4.9,
-    "ratingCount": 35
+    "ratingCount": 35,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-folio",
@@ -120,7 +164,16 @@
     "inputMode": "raw",
     "credits": 5,
     "rating": 3.1,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-pulse",
@@ -140,7 +193,16 @@
     "inputMode": "raw",
     "credits": 5,
     "rating": 4.2,
-    "ratingCount": 15
+    "ratingCount": 15,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-melt",
@@ -160,7 +222,16 @@
     "inputMode": "raw",
     "credits": 2,
     "rating": 4.5,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-true",
@@ -180,7 +251,16 @@
     "inputMode": "raw",
     "credits": 2,
     "rating": 4.8,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-luxe",
@@ -200,7 +280,16 @@
     "inputMode": "raw",
     "credits": 5,
     "rating": 4.5,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-editorial",
@@ -221,7 +310,16 @@
     "inputMode": "raw",
     "credits": 3,
     "rating": 3.1,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-kasl",
@@ -242,7 +340,16 @@
     "inputMode": "raw",
     "credits": 5,
     "rating": 4.2,
-    "ratingCount": 15
+    "ratingCount": 15,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-fuse",
@@ -263,7 +370,16 @@
     "inputMode": "raw",
     "credits": 2,
     "rating": 3.1,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-brut",
@@ -284,7 +400,16 @@
     "inputMode": "raw",
     "credits": 5,
     "rating": 4.2,
-    "ratingCount": 15
+    "ratingCount": 15,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-aura",
@@ -305,7 +430,16 @@
     "inputMode": "raw",
     "credits": 5,
     "rating": 2.5,
-    "ratingCount": 10
+    "ratingCount": 10,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-classic",
@@ -326,7 +460,16 @@
     "inputMode": "raw",
     "credits": 1,
     "rating": 4.9,
-    "ratingCount": 35
+    "ratingCount": 35,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-lisa",
@@ -347,7 +490,16 @@
     "inputMode": "raw",
     "credits": 1,
     "rating": 2.5,
-    "ratingCount": 10
+    "ratingCount": 10,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-staging",
@@ -366,7 +518,15 @@
     "inputMode": "photo-batch",
     "credits": 5,
     "rating": 4.5,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "Finished, edited listing photos",
+      "Straight-on, eye-level angles"
+    ],
+    "avoid": [
+      "Unedited camera raws",
+      "Screenshots or screen photos"
+    ]
   },
   {
     "id": "model-grass",
@@ -387,7 +547,15 @@
     "inputMode": "photo-batch",
     "credits": 1,
     "rating": 4.8,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "Finished, edited listing photos",
+      "Straight-on, eye-level angles"
+    ],
+    "avoid": [
+      "Unedited camera raws",
+      "Screenshots or screen photos"
+    ]
   },
   {
     "id": "model-de-clutter",
@@ -408,7 +576,15 @@
     "inputMode": "photo-batch",
     "credits": 1,
     "rating": 4.9,
-    "ratingCount": 35
+    "ratingCount": 35,
+    "needs": [
+      "Finished, edited listing photos",
+      "Straight-on, eye-level angles"
+    ],
+    "avoid": [
+      "Unedited camera raws",
+      "Screenshots or screen photos"
+    ]
   },
   {
     "id": "model-autoremove",
@@ -429,7 +605,15 @@
     "inputMode": "photo-batch",
     "credits": 1,
     "rating": 4.9,
-    "ratingCount": 35
+    "ratingCount": 35,
+    "needs": [
+      "Finished, edited listing photos",
+      "Straight-on, eye-level angles"
+    ],
+    "avoid": [
+      "Unedited camera raws",
+      "Screenshots or screen photos"
+    ]
   },
   {
     "id": "model-re-paint",
@@ -450,7 +634,15 @@
     "inputMode": "photo-batch",
     "credits": 0,
     "rating": 2.5,
-    "ratingCount": 10
+    "ratingCount": 10,
+    "needs": [
+      "Finished, edited listing photos",
+      "Straight-on, eye-level angles"
+    ],
+    "avoid": [
+      "Unedited camera raws",
+      "Screenshots or screen photos"
+    ]
   },
   {
     "id": "model-twilight-purple",
@@ -471,7 +663,16 @@
     "inputMode": "raw",
     "credits": 1,
     "rating": 2.5,
-    "ratingCount": 10
+    "ratingCount": 10,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-twilight-pink",
@@ -492,7 +693,16 @@
     "inputMode": "raw",
     "credits": 1,
     "rating": 3.1,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "model-twilight-golden",
@@ -513,7 +723,16 @@
     "inputMode": "raw",
     "credits": 1,
     "rating": 3.1,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "RAW brackets or JPEG photos",
+      "Every room in the shoot",
+      "Consistent exposure across the set"
+    ],
+    "avoid": [
+      "Mixed cameras",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "preset-pink-silk",
@@ -558,7 +777,16 @@
       "createdAt": "2026-10-14T17:12:35+00:00",
       "isPreview": false
     },
-    "published": "2026-10-14T17:12:35+00:00"
+    "published": "2026-10-14T17:12:35+00:00",
+    "needs": [
+      "Exterior hero shot",
+      "Interior with big windows + sky",
+      "Clean twilight-ready composition"
+    ],
+    "avoid": [
+      "Empty rooms with no windows",
+      "Flat, shadowless lighting"
+    ]
   },
   {
     "id": "preset-skyfall",
@@ -602,7 +830,16 @@
       "createdAt": "2026-10-14T17:12:34+00:00",
       "isPreview": false
     },
-    "published": "2026-10-14T17:12:34+00:00"
+    "published": "2026-10-14T17:12:34+00:00",
+    "needs": [
+      "High-end or modern room",
+      "Big natural light source or views",
+      "Considered styling"
+    ],
+    "avoid": [
+      "Cluttered or dim rooms",
+      "Tight crops that hide the light"
+    ]
   },
   {
     "id": "preset-nantucket-summer-hosting",
@@ -648,7 +885,16 @@
       "createdAt": "2026-10-14T17:12:33+00:00",
       "isPreview": false
     },
-    "published": "2026-10-14T17:12:33+00:00"
+    "published": "2026-10-14T17:12:33+00:00",
+    "needs": [
+      "Nantucket-style or high-end interior",
+      "Open floor space for people",
+      "Warm evening feel"
+    ],
+    "avoid": [
+      "Empty shells with no furniture context",
+      "Cold, sterile styling"
+    ]
   },
   {
     "id": "preset-golden-edge",
@@ -687,7 +933,16 @@
       "createdAt": "2026-10-14T17:12:36.350000+00:00",
       "isPreview": false
     },
-    "published": "2026-10-14T17:12:36.350000+00:00"
+    "published": "2026-10-14T17:12:36.350000+00:00",
+    "needs": [
+      "Clear exterior or sunlit interior",
+      "Visible light direction",
+      "Strong architecture"
+    ],
+    "avoid": [
+      "Backlit or flat-light shots",
+      "Muddy mid-day glare"
+    ]
   },
   {
     "id": "preset-spectral-offset",
@@ -726,7 +981,15 @@
       "createdAt": "2026-10-14T17:12:36.300000+00:00",
       "isPreview": false
     },
-    "published": "2026-10-14T17:12:36.300000+00:00"
+    "published": "2026-10-14T17:12:36.300000+00:00",
+    "needs": [
+      "Sharp, well-focused photo",
+      "Defined architectural edges"
+    ],
+    "avoid": [
+      "Soft focus",
+      "Busy scenes without clear edges"
+    ]
   },
   {
     "id": "preset-cloud-streak-architecture",
@@ -764,7 +1027,14 @@
       "createdAt": "2026-10-14T17:12:36.200000+00:00",
       "isPreview": false
     },
-    "published": "2026-10-14T17:12:36.200000+00:00"
+    "published": "2026-10-14T17:12:36.200000+00:00",
+    "needs": [
+      "Exterior with clouds in the sky"
+    ],
+    "avoid": [
+      "Clear-sky shots",
+      "Interiors"
+    ]
   },
   {
     "id": "preset-noir-echo",
@@ -804,7 +1074,15 @@
       "createdAt": "2026-10-14T17:12:36.100000+00:00",
       "isPreview": false
     },
-    "published": "2026-10-14T17:12:36.100000+00:00"
+    "published": "2026-10-14T17:12:36.100000+00:00",
+    "needs": [
+      "Bold luxury property",
+      "Strong shapes and contrast"
+    ],
+    "avoid": [
+      "Busy, low-contrast scenes",
+      "Snapshot framing"
+    ]
   },
   {
     "id": "preset-melt-descent",
@@ -848,7 +1126,16 @@
       "createdAt": "2026-10-15T14:32:05.850613+00:00",
       "isPreview": false
     },
-    "published": "2026-10-15T14:32:05.850613+00:00"
+    "published": "2026-10-15T14:32:05.850613+00:00",
+    "needs": [
+      "Clearly visible staircase",
+      "Room for a full figure",
+      "Unobstructed design details"
+    ],
+    "avoid": [
+      "Blocked or cropped stairs",
+      "Tight shots with no standing space"
+    ]
   },
   {
     "id": "preset-melt-blue-hour",
@@ -885,7 +1172,16 @@
       "createdAt": "2026-10-15T17:21:16.393872+00:00",
       "isPreview": false
     },
-    "published": "2026-10-15T17:21:16.393872+00:00"
+    "published": "2026-10-15T17:21:16.393872+00:00",
+    "needs": [
+      "Exterior hero photo",
+      "Visible sky",
+      "Clearly defined property"
+    ],
+    "avoid": [
+      "Interiors",
+      "Tight crops that hide the facade"
+    ]
   },
   {
     "id": "preset-melt-golden-hour",
@@ -921,7 +1217,15 @@
       "createdAt": "2026-10-15T17:16:11.775266+00:00",
       "isPreview": false
     },
-    "published": "2026-10-15T17:16:11.775266+00:00"
+    "published": "2026-10-15T17:16:11.775266+00:00",
+    "needs": [
+      "Exterior with open sky",
+      "Plausible sun direction"
+    ],
+    "avoid": [
+      "Overcast skies",
+      "Night shots"
+    ]
   },
   {
     "id": "preset-melt-afternoon-rain",
@@ -957,7 +1261,16 @@
       "createdAt": "2026-10-15T17:14:55.437518+00:00",
       "isPreview": false
     },
-    "published": "2026-10-15T17:14:55.437518+00:00"
+    "published": "2026-10-15T17:14:55.437518+00:00",
+    "needs": [
+      "Daytime exterior",
+      "Good foreground and lighting",
+      "Sky that can take weather"
+    ],
+    "avoid": [
+      "Already-rainy or dusk shots",
+      "Flat overcast scenes"
+    ]
   },
   {
     "id": "preset-melt-natural-light-birds",
@@ -993,7 +1306,14 @@
       "createdAt": "2026-10-15T17:11:48.264524+00:00",
       "isPreview": false
     },
-    "published": "2026-10-15T17:11:48.264524+00:00"
+    "published": "2026-10-15T17:11:48.264524+00:00",
+    "needs": [
+      "Exterior with ample open sky"
+    ],
+    "avoid": [
+      "Crowded skylines",
+      "Interiors"
+    ]
   },
   {
     "id": "preset-melt-construction",
@@ -1037,7 +1357,16 @@
       "createdAt": "2026-10-15T14:26:30.065808+00:00",
       "isPreview": false
     },
-    "published": "2026-10-15T14:26:30.065808+00:00"
+    "published": "2026-10-15T14:26:30.065808+00:00",
+    "needs": [
+      "Active work area",
+      "Hallway depth for figures",
+      "Progress or renovation photos"
+    ],
+    "avoid": [
+      "Finished homes",
+      "Tight shots that block details"
+    ]
   },
   {
     "id": "preset-melt-learning",
@@ -1080,7 +1409,16 @@
       "createdAt": "2026-10-15T14:21:37.616669+00:00",
       "isPreview": false
     },
-    "published": "2026-10-15T14:21:37.616669+00:00"
+    "published": "2026-10-15T14:21:37.616669+00:00",
+    "needs": [
+      "Finished school interior",
+      "Hallway, classroom or auditorium",
+      "Space for people"
+    ],
+    "avoid": [
+      "Empty shells",
+      "Exteriors"
+    ]
   },
   {
     "id": "preset-melt-classic",
@@ -1124,7 +1462,15 @@
       "createdAt": "2026-10-14T17:38:45.676952+00:00",
       "isPreview": false
     },
-    "published": "2026-10-14T17:38:45.676952+00:00"
+    "published": "2026-10-14T17:38:45.676952+00:00",
+    "needs": [
+      "Driveway visible in frame",
+      "Car-friendly composition"
+    ],
+    "avoid": [
+      "Interior-only shots",
+      "No-car or cropped driveways"
+    ]
   },
   {
     "id": "preset-melt-flex",
@@ -1166,7 +1512,14 @@
       "createdAt": "2026-10-14T17:12:36.371951+00:00",
       "isPreview": false
     },
-    "published": "2026-10-14T17:12:36.371951+00:00"
+    "published": "2026-10-14T17:12:36.371951+00:00",
+    "needs": [
+      "Luxury property",
+      "Driveway visible in frame"
+    ],
+    "avoid": [
+      "Suburban or no-driveway shots"
+    ]
   },
   {
     "id": "preset-stark-coastal-light",
@@ -1204,7 +1557,15 @@
       "createdAt": "2026-09-19T23:11:26.364662+00:00",
       "isPreview": false
     },
-    "published": "2026-09-19T23:11:26.364662+00:00"
+    "published": "2026-09-19T23:11:26.364662+00:00",
+    "needs": [
+      "Interior with a natural light source",
+      "Window or doorway in frame"
+    ],
+    "avoid": [
+      "Windowless rooms",
+      "Flat artificial lighting only"
+    ]
   },
   {
     "id": "preset-nantucket",
@@ -1242,7 +1603,15 @@
       "createdAt": "2026-09-19T22:50:55.943236+00:00",
       "isPreview": false
     },
-    "published": "2026-09-19T22:50:55.943236+00:00"
+    "published": "2026-09-19T22:50:55.943236+00:00",
+    "needs": [
+      "Edited property photo",
+      "Ambient or flash + ambient brackets"
+    ],
+    "avoid": [
+      "Mixed bracket sets",
+      "Unedited camera raws"
+    ]
   },
   {
     "id": "clip-lamborghini-arrival-v1",
@@ -1300,32 +1669,61 @@
       {
         "label": "Living room",
         "kind": "photo",
-        "instruction": "Use a furnished living room with a hard-top coffee table, open floor space and a clear standing area beside the window."
+        "instruction": "Use a furnished living room with a hard-top coffee table, open floor space and a clear standing area beside the window.",
+        "needs": [
+          "Furnished living room",
+          "Coffee table",
+          "Clear standing area"
+        ]
       },
       {
         "label": "Neighborhood aerial",
         "kind": "photo",
-        "instruction": "Use a wide aerial showing the home, neighboring properties and roads. Keep the property a small part of the scene."
+        "instruction": "Use a wide aerial showing the home, neighboring properties and roads. Keep the property a small part of the scene.",
+        "needs": [
+          "Wide aerial",
+          "Home small in the scene",
+          "Roads visible"
+        ]
       },
       {
         "label": "Driveway toward house",
         "kind": "photo",
-        "instruction": "Face the house from the street side. Show the real driveway, garage and a clear route for the car to approach."
+        "instruction": "Face the house from the street side. Show the real driveway, garage and a clear route for the car to approach.",
+        "needs": [
+          "Street-side angle",
+          "Real driveway + garage",
+          "Clear car route"
+        ]
       },
       {
         "label": "Front entrance from outside",
         "kind": "photo",
-        "instruction": "Show the front door from outside with its threshold and approach. It must match the inside-facing door photo."
+        "instruction": "Show the front door from outside with its threshold and approach. It must match the inside-facing door photo.",
+        "needs": [
+          "Front door from outside",
+          "Threshold and approach",
+          "Matches inside shot"
+        ]
       },
       {
         "label": "Inside facing front door",
         "kind": "photo",
-        "instruction": "Face the same front door from inside. Include the doorway, floor and a clear approach for someone to enter."
+        "instruction": "Face the same front door from inside. Include the doorway, floor and a clear approach for someone to enter.",
+        "needs": [
+          "Same door from inside",
+          "Doorway and floor",
+          "Clear entry route"
+        ]
       },
       {
         "label": "Entrance looking into home",
         "kind": "photo",
-        "instruction": "Look into the home from the entrance. Show a clear, level walking route, such as the route to the right of these stairs."
+        "instruction": "Look into the home from the entrance. Show a clear, level walking route, such as the route to the right of these stairs.",
+        "needs": [
+          "View into the home",
+          "Clear walking route"
+        ]
       }
     ],
     "inputMode": "ports",
@@ -1354,7 +1752,15 @@
     "inputs": [],
     "inputMode": "single",
     "rating": 3.1,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "Photos matching the example's views",
+      "Same property across every shot"
+    ],
+    "avoid": [
+      "Mixed properties",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "clip-pool-pullback-and-whip",
@@ -1378,7 +1784,15 @@
     "inputs": [],
     "inputMode": "single",
     "rating": 3.1,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "Photos matching the example's views",
+      "Same property across every shot"
+    ],
+    "avoid": [
+      "Mixed properties",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "clip-car-arrival-and-walk-to-door",
@@ -1403,7 +1817,15 @@
     "inputs": [],
     "inputMode": "single",
     "rating": 2.5,
-    "ratingCount": 10
+    "ratingCount": 10,
+    "needs": [
+      "Photos matching the example's views",
+      "Same property across every shot"
+    ],
+    "avoid": [
+      "Mixed properties",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "clip-arrival-kitchen-and-living-lifestyle",
@@ -1427,7 +1849,15 @@
     "inputs": [],
     "inputMode": "single",
     "rating": 3.1,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "Photos matching the example's views",
+      "Same property across every shot"
+    ],
+    "avoid": [
+      "Mixed properties",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "clip-warm-bathroom-shadow-detail-and-reveal",
@@ -1451,7 +1881,15 @@
     "inputs": [],
     "inputMode": "single",
     "rating": 4.9,
-    "ratingCount": 35
+    "ratingCount": 35,
+    "needs": [
+      "Photos matching the example's views",
+      "Same property across every shot"
+    ],
+    "avoid": [
+      "Mixed properties",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "clip-courtyard-sunrise-and-coastal-rush-montage",
@@ -1493,17 +1931,30 @@
       {
         "label": "Backyard",
         "kind": "photo",
-        "instruction": "A wide-angle shot of the backyard with a large sky in view."
+        "instruction": "A wide-angle shot of the backyard with a large sky in view.",
+        "needs": [
+          "Wide-angle",
+          "Large sky in view"
+        ]
       },
       {
         "label": "Property from above",
         "kind": "photo",
-        "instruction": "An overhead drone shot, tilted down, with the entire property clearly in view."
+        "instruction": "An overhead drone shot, tilted down, with the entire property clearly in view.",
+        "needs": [
+          "Overhead drone",
+          "Entire property visible",
+          "Tilted down"
+        ]
       },
       {
         "label": "Shoreline",
         "kind": "photo",
-        "instruction": "A wide-angle aerial photo of the beach or body of water near the house, with the water and land both fully visible."
+        "instruction": "A wide-angle aerial photo of the beach or body of water near the house, with the water and land both fully visible.",
+        "needs": [
+          "Aerial of nearby water",
+          "Water and land in frame"
+        ]
       }
     ],
     "inputMode": "ports",
@@ -1559,32 +2010,59 @@
       {
         "label": "Distant view",
         "kind": "photo",
-        "instruction": "Exterior shot with a prominent distant view visible."
+        "instruction": "Exterior shot with a prominent distant view visible.",
+        "needs": [
+          "Wide exterior",
+          "Distant view behind the home",
+          "Sky in frame"
+        ]
       },
       {
         "label": "First window view",
         "kind": "photo",
-        "instruction": "Wide-angle shot of a room with windows and visible sky outside."
+        "instruction": "Wide-angle shot of a room with windows and visible sky outside.",
+        "needs": [
+          "Room interior",
+          "Windows with sky visible",
+          "Wide angle"
+        ]
       },
       {
         "label": "Second window view",
         "kind": "photo",
-        "instruction": "Wide-angle shot of a room with windows and visible sky outside."
+        "instruction": "Wide-angle shot of a room with windows and visible sky outside.",
+        "needs": [
+          "Different room",
+          "Windows with sky visible",
+          "Wide angle"
+        ]
       },
       {
         "label": "Sunlit room",
         "kind": "photo",
-        "instruction": "Wide-angle shot of a room that has window light hitting it."
+        "instruction": "Wide-angle shot of a room that has window light hitting it.",
+        "needs": [
+          "Room with window light",
+          "Visible sun patch"
+        ]
       },
       {
         "label": "Exterior and sky",
         "kind": "photo",
-        "instruction": "Wide-angle exterior of the house with the sky above the house fully visible."
+        "instruction": "Wide-angle exterior of the house with the sky above the house fully visible.",
+        "needs": [
+          "Full house exterior",
+          "Sky above the roofline"
+        ]
       },
       {
         "label": "Property address",
         "kind": "address",
-        "instruction": "Street address of the property — used to research the sun's path so the light in the montage matches the location and time of day."
+        "instruction": "Street address of the property — used to research the sun's path so the light in the montage matches the location and time of day.",
+        "needs": [
+          "Real street address",
+          "Drives sun-path accuracy"
+        ]
       }
     ],
     "inputMode": "ports",
@@ -1624,12 +2102,37 @@
       {
         "label": "Pool and walkway",
         "kind": "photo",
-        "instruction": "A wide-angle shot of the pool with an aesthetic walking path."
+        "instruction": "A wide-angle shot of the pool with an aesthetic walking path.",
+        "needs": [
+          "Wide-angle pool shot",
+          "Aesthetic walking path"
+        ]
       },
       {
         "label": "Second pool angle",
         "kind": "photo",
-        "instruction": "A wide-angle, straight on composition shot of the pool from a different angle than input photo 1."
+        "instruction": "A wide-angle, straight on composition shot of the pool from a different angle than input photo 1.",
+        "needs": [
+          "Different angle than shot 1",
+          "Straight-on composition"
+        ]
+      },
+      {
+        "label": "Transition length",
+        "kind": "number",
+        "instruction": "Seconds between shots — 1 feels snappy, 5 feels cinematic.",
+        "placeholder": "1–5",
+        "needs": [
+          "Whole seconds between 1 and 5"
+        ]
+      },
+      {
+        "label": "Vertical format",
+        "kind": "toggle",
+        "instruction": "Crop the final cut to 9:16 for Reels, TikTok and Shorts.",
+        "needs": [
+          "Pick one — on or off"
+        ]
       }
     ],
     "inputMode": "ports",
@@ -1670,12 +2173,19 @@
       {
         "label": "Front exterior",
         "kind": "photo",
-        "instruction": "Wide-angle facade of the house with multiple windows/doors visible."
+        "instruction": "Wide-angle facade of the house with multiple windows/doors visible.",
+        "needs": [
+          "Wide-angle facade",
+          "Multiple windows/doors visible"
+        ]
       },
       {
         "label": "Bedroom",
         "kind": "photo",
-        "instruction": "Wide-angle bedroom shot."
+        "instruction": "Wide-angle bedroom shot.",
+        "needs": [
+          "Wide-angle bedroom shot"
+        ]
       }
     ],
     "inputMode": "ports",
@@ -1704,7 +2214,15 @@
     "inputs": [],
     "inputMode": "single",
     "rating": 4.8,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "Photos matching the example's views",
+      "Same property across every shot"
+    ],
+    "avoid": [
+      "Mixed properties",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "clip-glass-doors-and-curtains-close",
@@ -1727,7 +2245,15 @@
     "inputs": [],
     "inputMode": "single",
     "rating": 2.5,
-    "ratingCount": 10
+    "ratingCount": 10,
+    "needs": [
+      "Photos matching the example's views",
+      "Same property across every shot"
+    ],
+    "avoid": [
+      "Mixed properties",
+      "Photos from different shoots"
+    ]
   },
   {
     "id": "film-sunrise-autumn",
@@ -1875,7 +2401,24 @@
     ],
     "inputMode": "shoot",
     "rating": 4.2,
-    "ratingCount": 15
+    "ratingCount": 15,
+    "needs": [
+      "Complete shoot: exterior + rooms + outdoors",
+      "Wide-angle, steady shots"
+    ],
+    "avoid": [
+      "Vacant rooms only",
+      "Photos from mixed properties"
+    ],
+    "fit": {
+      "houseTypes": [
+        "Luxury Homes"
+      ],
+      "photoRange": "15–40",
+      "style": [
+        "Cinematic"
+      ]
+    }
   },
   {
     "id": "film-smooth-living",
@@ -1996,7 +2539,25 @@
     ],
     "inputMode": "shoot",
     "rating": 3.1,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "Complete shoot: exterior + rooms + outdoors",
+      "Wide-angle, steady shots"
+    ],
+    "avoid": [
+      "Vacant rooms only",
+      "Photos from mixed properties"
+    ],
+    "fit": {
+      "houseTypes": [
+        "Basic Homes",
+        "Luxury Homes"
+      ],
+      "photoRange": "15–40",
+      "style": [
+        "Cinematic"
+      ]
+    }
   },
   {
     "id": "film-aspirational-journey",
@@ -2143,7 +2704,24 @@
     ],
     "inputMode": "shoot",
     "rating": 4.9,
-    "ratingCount": 35
+    "ratingCount": 35,
+    "needs": [
+      "Complete shoot: exterior + rooms + outdoors",
+      "Wide-angle, steady shots"
+    ],
+    "avoid": [
+      "Vacant rooms only",
+      "Photos from mixed properties"
+    ],
+    "fit": {
+      "houseTypes": [
+        "Luxury Homes"
+      ],
+      "photoRange": "15–40",
+      "style": [
+        "Cinematic"
+      ]
+    }
   },
   {
     "id": "film-driven-together",
@@ -2248,7 +2826,25 @@
     ],
     "inputMode": "shoot",
     "rating": 2.5,
-    "ratingCount": 10
+    "ratingCount": 10,
+    "needs": [
+      "Complete shoot: exterior + rooms + outdoors",
+      "Wide-angle, steady shots"
+    ],
+    "avoid": [
+      "Vacant rooms only",
+      "Photos from mixed properties"
+    ],
+    "fit": {
+      "houseTypes": [
+        "Luxury Homes"
+      ],
+      "photoRange": "15–40",
+      "style": [
+        "Cinematic",
+        "Lifestyle"
+      ]
+    }
   },
   {
     "id": "film-groove-estate",
@@ -2365,7 +2961,25 @@
     ],
     "inputMode": "shoot",
     "rating": 4.5,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "Complete shoot: exterior + rooms + outdoors",
+      "Wide-angle, steady shots"
+    ],
+    "avoid": [
+      "Vacant rooms only",
+      "Photos from mixed properties"
+    ],
+    "fit": {
+      "houseTypes": [
+        "Basic Homes",
+        "Luxury Homes"
+      ],
+      "photoRange": "15–40",
+      "style": [
+        "Trendy Reels"
+      ]
+    }
   },
   {
     "id": "film-perfect-world",
@@ -2582,7 +3196,25 @@
     ],
     "inputMode": "shoot",
     "rating": 4.2,
-    "ratingCount": 15
+    "ratingCount": 15,
+    "needs": [
+      "Complete shoot: exterior + rooms + outdoors",
+      "Wide-angle, steady shots"
+    ],
+    "avoid": [
+      "Vacant rooms only",
+      "Photos from mixed properties"
+    ],
+    "fit": {
+      "houseTypes": [
+        "Luxury Homes"
+      ],
+      "photoRange": "15–40",
+      "style": [
+        "Cinematic",
+        "Lifestyle"
+      ]
+    }
   },
   {
     "id": "film-the-one",
@@ -2679,7 +3311,25 @@
     ],
     "inputMode": "shoot",
     "rating": 4.8,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "Complete shoot: exterior + rooms + outdoors",
+      "Wide-angle, steady shots"
+    ],
+    "avoid": [
+      "Vacant rooms only",
+      "Photos from mixed properties"
+    ],
+    "fit": {
+      "houseTypes": [
+        "Luxury Homes"
+      ],
+      "photoRange": "15–40",
+      "style": [
+        "Cinematic",
+        "Lifestyle"
+      ]
+    }
   },
   {
     "id": "film-golden-penthouse",
@@ -2740,7 +3390,25 @@
     ],
     "inputMode": "shoot",
     "rating": 4.2,
-    "ratingCount": 15
+    "ratingCount": 15,
+    "needs": [
+      "Complete shoot: exterior + rooms + outdoors",
+      "Wide-angle, steady shots"
+    ],
+    "avoid": [
+      "Vacant rooms only",
+      "Photos from mixed properties"
+    ],
+    "fit": {
+      "houseTypes": [
+        "Luxury Homes"
+      ],
+      "photoRange": "15–40",
+      "style": [
+        "Cinematic",
+        "Trendy Reels"
+      ]
+    }
   },
   {
     "id": "film-i-had-to-tell-ya",
@@ -2821,7 +3489,25 @@
     ],
     "inputMode": "shoot",
     "rating": 4.9,
-    "ratingCount": 35
+    "ratingCount": 35,
+    "needs": [
+      "Complete shoot: exterior + rooms + outdoors",
+      "Wide-angle, steady shots"
+    ],
+    "avoid": [
+      "Vacant rooms only",
+      "Photos from mixed properties"
+    ],
+    "fit": {
+      "houseTypes": [
+        "Luxury Homes"
+      ],
+      "photoRange": "15–40",
+      "style": [
+        "Cinematic",
+        "Trendy Reels"
+      ]
+    }
   },
   {
     "id": "film-lumiere",
@@ -2966,7 +3652,25 @@
     ],
     "inputMode": "shoot",
     "rating": 2.5,
-    "ratingCount": 10
+    "ratingCount": 10,
+    "needs": [
+      "Complete shoot: exterior + rooms + outdoors",
+      "Wide-angle, steady shots"
+    ],
+    "avoid": [
+      "Vacant rooms only",
+      "Photos from mixed properties"
+    ],
+    "fit": {
+      "houseTypes": [
+        "Luxury Homes"
+      ],
+      "photoRange": "15–40",
+      "style": [
+        "Cinematic",
+        "Trendy Reels"
+      ]
+    }
   },
   {
     "id": "film-modern-hype",
@@ -3179,7 +3883,25 @@
     ],
     "inputMode": "shoot",
     "rating": 3.1,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "Complete shoot: exterior + rooms + outdoors",
+      "Wide-angle, steady shots"
+    ],
+    "avoid": [
+      "Vacant rooms only",
+      "Photos from mixed properties"
+    ],
+    "fit": {
+      "houseTypes": [
+        "Luxury Homes"
+      ],
+      "photoRange": "15–40",
+      "style": [
+        "Cinematic",
+        "Trendy Reels"
+      ]
+    }
   },
   {
     "id": "film-morning-veil",
@@ -3343,7 +4065,24 @@
     ],
     "inputMode": "shoot",
     "rating": 4.8,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "Complete shoot: exterior + rooms + outdoors",
+      "Wide-angle, steady shots"
+    ],
+    "avoid": [
+      "Vacant rooms only",
+      "Photos from mixed properties"
+    ],
+    "fit": {
+      "houseTypes": [
+        "Luxury Homes"
+      ],
+      "photoRange": "15–40",
+      "style": [
+        "Cinematic"
+      ]
+    }
   },
   {
     "id": "film-swift-tour",
@@ -3472,7 +4211,25 @@
     ],
     "inputMode": "shoot",
     "rating": 4.8,
-    "ratingCount": 20
+    "ratingCount": 20,
+    "needs": [
+      "Complete shoot: exterior + rooms + outdoors",
+      "Wide-angle, steady shots"
+    ],
+    "avoid": [
+      "Vacant rooms only",
+      "Photos from mixed properties"
+    ],
+    "fit": {
+      "houseTypes": [
+        "Basic Homes",
+        "Luxury Homes"
+      ],
+      "photoRange": "15–40",
+      "style": [
+        "Trendy Reels"
+      ]
+    }
   },
   {
     "id": "preset-flash-fire",
@@ -3501,7 +4258,14 @@
       "rating": 0,
       "reviewCount": 0,
       "isPreview": false
-    }
+    },
+    "needs": [
+      "Interior with windows",
+      "Visible sky through the glass"
+    ],
+    "avoid": [
+      "Windowless rooms"
+    ]
   },
   {
     "id": "preset-midnight-in-aspen",
@@ -3530,6 +4294,15 @@
       "rating": 0,
       "reviewCount": 0,
       "isPreview": false
-    }
+    },
+    "needs": [
+      "Interior shot",
+      "Large windows",
+      "Mountains and sky in view"
+    ],
+    "avoid": [
+      "Urban views",
+      "Windowless rooms"
+    ]
   }
 ]

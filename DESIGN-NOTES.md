@@ -356,6 +356,48 @@ Cross-cutting, because it's the product's domain:
     every kind; typing immediately swaps the grid for matching results.
     On phones it also sticks below the tab bar while scrolling results.
 
+## Round 10 — brief-narration gap pass
+
+Matt's full walkthrough named gaps the first rounds missed. This round
+closes them:
+
+16. **Visual input requirements on every tool page** (`detail.jsx`,
+    `detail.css`, `catalog.json`) — the "big old blob of text" problem.
+    Each required input now renders a shot card with numbered slot,
+    thumbnail, a "Needs" chip row (what the photo must contain) and an
+    "Avoid" chip row (what makes it fail), plus a shoot-guide strip that
+    sequences the whole input set. All 70 catalog tools were annotated.
+    *Why:* a first-time user from an Instagram ad should know what to
+    upload without reading a paragraph.
+17. **HDR bracket education on photo models** — photo-model pages explain
+    single frame vs. bracket sets (dark/mid/bright merged) where the
+    model accepts them.
+18. **Video-template fitness card** — house type, minimum photo count and
+    a style summary (same song/cuts/edit every time) so users know if the
+    template fits their shoot before generating.
+19. **Mixed workflow input kinds** (`catalog.json`, `detail.jsx`) —
+    video presets now prove the dynamic UI scales beyond files: Pool
+    Terrace Lifestyle takes a `number:` port (e.g. guest count) and a
+    `toggle:` port rendered as switches, alongside the existing
+    image/text/address kinds. `recordToolDraft` in `library-data.js` was
+    fixed to persist `kind`+`value` for every field type — previously
+    only `kind:"address"` survived a reload, silently dropping numbers
+    and toggles from saved shoots.
+20. **"This Month" feed filter** (`feed/index.jsx`) — Matt's timeframe
+    list was today/week/month/all-time; the dropdown now matches.
+21. **Photo-level recognition** (`feed/index.jsx`, `feed.css`) — the
+    leaderboard gained "Top photo this month" and "Top photo of all
+    time" award cards (clickable → the post), a "Featured this week"
+    spotlight, week/month/all-time board tabs, and Gold/Silver/Bronze
+    medals on the top three creators — the "feel like a video game"
+    layer.
+22. **Share scope in the composer** — posts that belong to a shoot now
+    offer "This photo / This video" vs. "Entire shoot · N assets" in the
+    share sheet, covering Matt's three share types (single photo, single
+    video, whole listing). Sibling lookup uses `allFeedPosts` (the union
+    across every category incl. stock samples) — `allPosts` alone missed
+    the samples.json posts and the option never appeared for them.
+
 ### Responsive breakpoint map (final)
 
 - **≥1024px (desktop):** unchanged — sticky side rail in the marketplace,

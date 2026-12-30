@@ -65,9 +65,15 @@ export function recordToolDraft(id, slots) {
     .slice(0, MAX_DRAFT_SLOTS)
     .map((slot) =>
       slot && typeof slot === "object"
-        ? slot.kind === "address"
-          ? { kind: "address", name: slot.name, value: slot.value }
-          : { image: slot.image, name: slot.name }
+        ? // Photo picks carry an image; every non-photo port (address, link,
+          // text, number, toggle) is a field slot identified by kind + value.
+          slot.image
+          ? { image: slot.image, name: slot.name }
+          : {
+              kind: slot.kind || "address",
+              name: slot.name,
+              value: slot.value,
+            }
         : null,
     );
   const drafts = { ...state.drafts };

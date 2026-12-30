@@ -656,3 +656,118 @@
 .kit-feed-comment-form input:focus {
   border-color: rgba(99, 229, 212, 0.55);
 }
+
+/* Medal badges for the top three leaderboard rows — the "video game"
+   recognition layer on top of the raw score. */
+.kit-feed-board-badge {
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 2px 7px;
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+.kit-feed-board-badge-1 {
+  color: #3a2c00;
+  background: linear-gradient(120deg, #ffd76a, #f0b429);
+}
+.kit-feed-board-badge-2 {
+  color: #1d2733;
+  background: linear-gradient(120deg, #e8edf4, #b9c4d4);
+}
+.kit-feed-board-badge-3 {
+  color: #2e1c0e;
+  background: linear-gradient(120deg, #e0a878, #b07a4a);
+}
+
+/* Photo-level awards: top photo of the month / all time, sitting under the
+   weekly creator spotlight inside the leaderboard modal. */
+.kit-feed-awards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.kit-feed-award {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+.kit-feed-award:hover {
+  border-color: rgba(99, 229, 212, 0.4);
+  background: rgba(99, 229, 212, 0.06);
+}
+.kit-feed-award-thumb {
+  width: 38px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex: none;
+}
+.kit-feed-award-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.kit-feed-award-body em {
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #63e5d4;
+}
+.kit-feed-award-body strong {
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kit-feed-award-body small {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 480px) {
+  .kit-feed-awards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Share-scope picker in the composer: this asset vs the entire shoot. */
+.kit-feed-scope {
+  display: flex;
+  gap: 6px;
+}
+.kit-feed-scope-opt {
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.7);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.kit-feed-scope-opt:hover {
+  border-color: rgba(99, 229, 212, 0.4);
+}
+.kit-feed-scope-on {
+  border-color: rgba(99, 229, 212, 0.6);
+  background: rgba(99, 229, 212, 0.12);
+  color: #d8fff8;
+}

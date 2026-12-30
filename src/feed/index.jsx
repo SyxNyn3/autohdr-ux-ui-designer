@@ -50,9 +50,11 @@ function readLocation() {
 }
 const TIME_RANGES = [
   { value: "all", label: "All Time" },
+  { value: "month", label: "This Month" },
   { value: "week", label: "This Week" },
   { value: "today", label: "Today" },
 ];
+const RANGE_MS = { today: FEED_DAY_MS, week: 7 * FEED_DAY_MS, month: 30 * FEED_DAY_MS };
 const SORT_LABELS = {
   newest: "Newest",
   highest: "Highest Rated",
@@ -184,7 +186,7 @@ function Feed({ kit, onOpen }) {
   // filter, not only a window for the rating leaderboard sort.
   const inRange = (post) =>
     range === "all" ||
-    post.publishedAt >= FEED_SAMPLE_DAY - (range === "today" ? FEED_DAY_MS : 7 * FEED_DAY_MS);
+    post.publishedAt >= FEED_SAMPLE_DAY - RANGE_MS[range];
   const posts = base
     .filter(inRange)
     .filter(
@@ -443,6 +445,7 @@ function Feed({ kit, onOpen }) {
             {Math.abs(i - activeIndex) <= 1 && (
               <FeedPage
                 post={decorate(post)}
+                feedPosts={allFeedPosts}
                 mobile={mobile}
                 active={!viewer && !filtersOpen && activeIndex === i}
                 initialMediaId={post.id === initialPostId ? initialMediaId : undefined}
@@ -580,6 +583,7 @@ function Feed({ kit, onOpen }) {
         >
           <FullViewer
             post={viewer.post}
+            feedPosts={allFeedPosts}
             initialIndex={viewer.index}
             onClose={() => setViewer(null)}
             onCreator={(name) => {
@@ -621,6 +625,7 @@ function Leaderboard({ posts, onClose, onJump }) {
   const [span, setSpan] = useState("week");
   const sampleDay = Math.max(...posts.map((post) => post.publishedAt));
   const weekAgo = sampleDay - 7 * FEED_DAY_MS;
+  const monthAgo = sampleDay - 30 * FEED_DAY_MS;
   const rows = useMemo(() => {
     const found = new Map();
     for (const post of posts) {
@@ -628,8 +633,9 @@ function Leaderboard({ posts, onClose, onJump }) {
       const likes = post.likes + Number(Boolean(reaction.liked));
       const stars = post.rating * post.ratingCount + (reaction.rating ?? 0);
       const score = likes + stars;
-      for (const key of ["all", "week"]) {
-        if (key === "week" && post.publishedAt < weekAgo) continue;
+      for (const key of ["all", "week", "month"]) {
+        const cutoff = key === "week" ? weekAgo : key === "month" ? monthAgo : -Infinity;
+        if (post.publishedAt < cutoff) continue;
         const id = key + "|" + post.creatorName;
         const entry =
           found.get(id) ||
@@ -658,13 +664,34 @@ function Leaderboard({ posts, onClose, onJump }) {
         isNew: entry.first >= weekAgo,
         topTool: [...entry.tools][0],
       }));
-  }, [posts, reactions, weekAgo]);
-  // Rows arrive sorted by score; re-rank inside the selected span so week
-  // and all-time boards each number from 1.
+  }, [posts, reactions, weekAgo, monthAgo]);
+  // Rows arrive sorted by score; re-rank inside the selected span so each
+  // board numbers from 1.
   const board = rows
     .filter((row) => row.span === span)
     .slice(0, 10)
     .map((row, index) => ({ ...row, rank: index + 1 }));
+  // Photo-level awards: the brief asks for "top rated photo of the month /
+  // all time" alongside the people leaderboard — recognition for the work
+  // itself, not just the photographer.
+  const photoAwards = useMemo(() => {
+    const scoreOf = (post) => {
+      const reaction = reactions[post.id] ?? {};
+      return (
+        post.likes +
+        Number(Boolean(reaction.liked)) +
+        post.rating * post.ratingCount +
+        (reaction.rating ?? 0)
+      );
+    };
+    let month = null, all = null;
+    for (const post of posts) {
+      const score = scoreOf(post);
+      if (!all || score > all.score) all = { post, score };
+      if (post.publishedAt >= monthAgo && (!month || score > month.score)) month = { post, score };
+    }
+    return { month, all };
+  }, [posts, reactions, monthAgo]);
   // "Featured this week" mirrors the real creator program's weekly-post
   // spotlight: the highest-scoring post published inside the demo week.
   const spotlight = useMemo(() => {
@@ -702,6 +729,7 @@ function Leaderboard({ posts, onClose, onJump }) {
       <div className="kit-feed-board-tabs" role="tablist">
         {[
           { value: "week", label: "This week" },
+          { value: "month", label: "This month" },
           { value: "all", label: "All time" },
         ].map((item) => (
           <button
@@ -733,6 +761,30 @@ function Leaderboard({ posts, onClose, onJump }) {
           </button>
         </div>
       )}
+      <div className="kit-feed-awards">
+        {[
+          { award: photoAwards.month, tag: "Top photo this month" },
+          { award: photoAwards.all, tag: "Top photo of all time" },
+        ].map(({ award, tag }) =>
+          award?.post ? (
+            <button
+              key={tag}
+              type="button"
+              className="kit-feed-award"
+              onClick={() => onJump(award.post)}
+            >
+              {award.post.media[0]?.src && (
+                <img src={award.post.media[0].src} alt="" className="kit-feed-award-thumb" />
+              )}
+              <span className="kit-feed-award-body">
+                <em>{tag}</em>
+                <strong>{award.post.title}</strong>
+                <small>{award.post.creatorName}</small>
+              </span>
+            </button>
+          ) : null,
+        )}
+      </div>
       <ol className="kit-feed-board-list">
         {board.slice(0, 10).map((row) => (
           <li key={row.name + row.rank} className="kit-feed-board-row">
@@ -747,6 +799,11 @@ function Leaderboard({ posts, onClose, onJump }) {
             <span className="kit-feed-board-name">
               {row.name}
               {row.isNew && <em className="kit-feed-board-new">New</em>}
+              {row.rank <= 3 && (
+                <em className={"kit-feed-board-badge kit-feed-board-badge-" + row.rank}>
+                  {["Gold", "Silver", "Bronze"][row.rank - 1]}
+                </em>
+              )}
               <small>
                 {row.posts} {row.posts === 1 ? "post" : "posts"}
                 {row.topTool ? ` · ${row.topTool}` : ""}
@@ -842,7 +899,7 @@ function CreatorProfile({ name, posts, onClose, onJump }) {
     </Modal>
   );
 }
-function FeedPage({ post, mobile, active, initialMediaId, onOpen, onCreator, onAddress }) {
+function FeedPage({ post, feedPosts, mobile, active, initialMediaId, onOpen, onCreator, onAddress }) {
   const [index, setIndex] = useState(0);
   const pages = useRef(null);
   const pageSize = mobile ? 1 : 6;
@@ -992,6 +1049,7 @@ function FeedPage({ post, mobile, active, initialMediaId, onOpen, onCreator, onA
       <FeedIdentity post={post} mediaIndex={Math.min(index * pageSize, post.media.length - 1)} onCreator={onCreator} onAddress={onAddress} />
       <FeedActions
         post={post}
+        feedPosts={feedPosts}
         mediaIndex={mobile ? Math.min(index, post.media.length - 1) : void 0}
       />
     </>
@@ -1057,7 +1115,7 @@ function FeedIdentity({ post, mediaIndex, onCreator, onAddress }) {
     </div>
   );
 }
-function FeedActions({ post, mediaIndex }) {
+function FeedActions({ post, feedPosts, mediaIndex }) {
   const reactions = useSyncExternalStore(subscribeLocalFeed, readFeedReactions, readFeedReactions);
   const reaction = reactions[post.id] ?? {};
   const library = useSyncExternalStore(subscribeLibrary, readLibrary, readLibrary);
@@ -1068,6 +1126,7 @@ function FeedActions({ post, mediaIndex }) {
   const commentStore = useSyncExternalStore(subscribeComments, readCommentStore, readCommentStore);
   const thread = commentsFor(post.id, commentStore);
   const [composerPhase, setComposerPhase] = useState("compose");
+  const [shareScope, setShareScope] = useState("post");
   const [caption, setCaption] = useState("");
   const [address, setAddress] = useState("");
   const [doneId, setDoneId] = useState("");
@@ -1087,6 +1146,25 @@ function FeedActions({ post, mediaIndex }) {
       : "index.html";
     return base + route;
   };
+  // "Share the whole shoot" — the brief's three share types are a single
+  // photo, a single video, or an entire listing. Posts that belong to a
+  // shoot can expand to every asset published under the same shootId; the
+  // shoot-category post already carries them all, so prefer it and fall
+  // back to unioning sibling posts.
+  const shootMedia = (() => {
+    if (!post.shootId || !feedPosts?.length) return null;
+    const siblings = feedPosts.filter((p) => p.shootId === post.shootId);
+    if (!siblings.length) return null;
+    const whole = siblings.find((p) => p.category === "shoot")?.media;
+    const pool = whole?.length ? whole : siblings.flatMap((p) => p.media || []);
+    const seen = new Set();
+    const deduped = pool.filter((m) => m?.id && !seen.has(m.id) && seen.add(m.id));
+    return deduped.length > post.media.length ? deduped : null;
+  })();
+  const sharedMedia =
+    shareScope === "shoot" && shootMedia ? shootMedia : post.media;
+  const sharedCategory =
+    shareScope === "shoot" && shootMedia ? "shoot" : post.shareCategory || "shoot";
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url());
@@ -1116,6 +1194,7 @@ function FeedActions({ post, mediaIndex }) {
           onClick={() => {
             setCaption(post.title || "");
             setAddress(post.address || "");
+            setShareScope("post");
             setComposerPhase("compose");
             setDoneId("");
             setShareOpen(true);
@@ -1201,7 +1280,7 @@ function FeedActions({ post, mediaIndex }) {
                     setShareOpen(false);
                     location.hash =
                       "#/feed/" +
-                      (post.shareCategory || "shoot") +
+                      (sharedCategory || "shoot") +
                       "?post=" +
                       encodeURIComponent(doneId);
                   }}
@@ -1226,9 +1305,32 @@ function FeedActions({ post, mediaIndex }) {
                   ×
                 </Button>
               </div>
+              {shootMedia && (
+                <div className="kit-feed-scope" role="radiogroup" aria-label="What to share">
+                  {[
+                    { value: "post", label: "This " + (post.media[mediaIndex ?? 0]?.video ? "video" : "photo") },
+                    { value: "shoot", label: "Entire shoot · " + shootMedia.length + " assets" },
+                  ].map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={shareScope === option.value}
+                      className={
+                        shareScope === option.value
+                          ? "kit-feed-scope-opt kit-feed-scope-on"
+                          : "kit-feed-scope-opt"
+                      }
+                      onClick={() => setShareScope(option.value)}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="kit-feed-compose-preview">
                 {(() => {
-                  const media = post.media[mediaIndex ?? 0];
+                  const media = sharedMedia[mediaIndex ?? 0] || sharedMedia[0];
                   return media?.src ? (
                     <img src={media.poster ?? media.src} alt="" />
                   ) : (
@@ -1236,7 +1338,10 @@ function FeedActions({ post, mediaIndex }) {
                   );
                 })()}
                 <span className="kit-feed-compose-tool">
-                  Made with {post.media[mediaIndex ?? 0]?.assetName || "this tool"}
+                  {shareScope === "shoot" && shootMedia
+                    ? "Entire shoot · " + shootMedia.length + " assets"
+                    : "Made with " +
+                      (post.media[mediaIndex ?? 0]?.assetName || "this tool")}
                 </span>
               </div>
               <label className="kit-feed-field">
@@ -1274,11 +1379,14 @@ function FeedActions({ post, mediaIndex }) {
                     // like a real share sheet before the post goes live.
                     setTimeout(() => {
                       const entry = publishPost({
-                        feedCategory: post.shareCategory || "shoot",
+                        feedCategory: sharedCategory,
                         caption,
                         address,
-                        toolName: post.media[mediaIndex ?? 0]?.assetName || "",
-                        media: post.media,
+                        toolName:
+                          shareScope === "shoot" && shootMedia
+                            ? ""
+                            : post.media[mediaIndex ?? 0]?.assetName || "",
+                        media: sharedMedia,
                       });
                       setDoneId(entry.id);
                       setComposerPhase("done");
@@ -1361,7 +1469,7 @@ function FeedActions({ post, mediaIndex }) {
     </div>
   );
 }
-function FullViewer({ post, initialIndex, onClose, onCreator, onAddress }) {
+function FullViewer({ post, feedPosts, initialIndex, onClose, onCreator, onAddress }) {
   const [index, setIndex] = useState(Math.max(0, Math.min(post.media.length - 1, initialIndex)));
   const filmstrip = useRef(null);
   useEffect(() => {
@@ -1438,7 +1546,7 @@ function FullViewer({ post, initialIndex, onClose, onCreator, onAddress }) {
       </div>
       <div className={s.viewerFooter}>
         <FeedIdentity post={post} mediaIndex={index} onCreator={onCreator} onAddress={onAddress} />
-        <FeedActions post={post} mediaIndex={index} />
+        <FeedActions post={post} feedPosts={feedPosts} mediaIndex={index} />
       </div>
       <nav ref={filmstrip} className={s.filmstrip} aria-label="Photoshoot filmstrip">
         {post.media.map((item, itemIndex) => (

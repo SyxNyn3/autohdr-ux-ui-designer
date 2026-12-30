@@ -396,6 +396,101 @@ function UploadBox({ template, open, selected, remove }) {
     </div>
   );
 }
+// Non-photo inputs — the brief's complex workflows take text, numbers,
+// toggles and links alongside images. One field renderer covers every
+// kind so a new input type is a catalog entry, not new UI.
+const FIELD_KINDS = new Set(["address", "link", "text", "number", "toggle"]);
+const isFieldSlot = (slot) => FIELD_KINDS.has(slot?.kind);
+const FIELD_PLACEHOLDER = {
+  address: "Street, neighborhood or city",
+  link: "https://…",
+  text: "Enter a value",
+  number: "e.g. 3",
+};
+function FieldControl({ slot, value, onChange, compact }) {
+  if (slot.kind === "toggle") {
+    const on = Boolean(value);
+    return (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        className={"dt-toggle" + (on ? " dt-toggle-on" : "")}
+        onClick={() => onChange(!on)}
+      >
+        <span className="dt-toggle-track"><i /></span>
+        <span>{on ? "On" : "Off"}</span>
+      </button>
+    );
+  }
+  return (
+    <input
+      className={compact ? "dt-field-input dt-field-input-sm" : "dt-field-input"}
+      type={slot.kind === "number" ? "number" : slot.kind === "link" ? "url" : "text"}
+      inputMode={slot.kind === "number" ? "numeric" : undefined}
+      value={value ?? ""}
+      placeholder={slot.placeholder || FIELD_PLACEHOLDER[slot.kind] || FIELD_PLACEHOLDER.text}
+      aria-label={slot.label}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  );
+}
+function FieldSlot({ slot, index, filled, onPatch, onRemove }) {
+  const filledValue = filled?.value;
+  const hasValue = slot.kind === "toggle" ? Boolean(filled) : Boolean(filledValue);
+  return (
+    <div className="dt-slot dt-slot-field" title={slot.instruction}>
+      <span className="dt-slot-num">{index + 1}</span>
+      <label className={"dt-slot-field-label dt-slot-field-" + slot.kind}>
+        <span>{slot.label}</span>
+        <FieldControl
+          slot={slot}
+          value={filledValue}
+          onChange={(v) =>
+            onPatch(index, {
+              kind: slot.kind,
+              name: slot.label,
+              value: slot.kind === "toggle" ? v : String(v),
+            })
+          }
+        />
+      </label>
+      {hasValue && (
+        <button
+          type="button"
+          className="dt-slot-clear"
+          aria-label={"Clear " + slot.label}
+          onClick={() => onRemove(index)}
+        >
+          <CloseIcon />
+        </button>
+      )}
+    </div>
+  );
+}
+function ShotFieldCard({ slot, index, filled, onPatch }) {
+  return (
+    <div className="dt-shotcard dt-shotcard-field">
+      <span className="dt-shotcard-num">{index + 1}</span>
+      <label className={"dt-shotcard-field-label dt-shotcard-field-" + slot.kind}>
+        <span className="dt-shotcard-label">{slot.label}</span>
+        <FieldControl
+          slot={slot}
+          value={filled?.value}
+          compact
+          onChange={(v) =>
+            onPatch(index, {
+              kind: slot.kind,
+              name: slot.label,
+              value: slot.kind === "toggle" ? v : String(v),
+            })
+          }
+        />
+      </label>
+      <small>{slot.instruction}</small>
+    </div>
+  );
+}
 function Addons() {
   const [picked, select] = useState([]);
   return (
@@ -457,6 +552,99 @@ function DraftPreview({ asset, member, onClose }) {
         </div>
       )}
     </Modal>
+  );
+}
+// "Shoot guide" — turns each tool's prose requirements into scannable chips.
+// The brief's core complaint was a wall of text; creators now ship
+// needs/avoid chips (catalog.json) that render as a visual checklist next to
+// the example input, so a first-time visitor knows what to upload before
+// they ever open the file picker.
+function Chip({ tone, children }) {
+  return <span className={"dt-chip dt-chip-" + tone}>{children}</span>;
+}
+function GuideGroup({ label, needs, avoid }) {
+  if (!needs?.length && !avoid?.length) return null;
+  return (
+    <div className="dt-guide-group">
+      {label && <p className="dt-guide-slot">{label}</p>}
+      {needs?.length > 0 && (
+        <div className="dt-chip-row">
+          {needs.map((n, i) => <Chip key={i} tone="yes">{n}</Chip>)}
+        </div>
+      )}
+      {avoid?.length > 0 && (
+        <div className="dt-chip-row">
+          {avoid.map((n, i) => <Chip key={i} tone="no">{n}</Chip>)}
+        </div>
+      )}
+    </div>
+  );
+}
+function BracketDiagram({ show }) {
+  // Photo models accept a single frame or a 3-shot HDR bracket set. The kit
+  // has no bracket photos, so the exposures are drawn as tonal gradients —
+  // the concept (dark / natural / bright merged into one) reads instantly.
+  if (!show) return null;
+  const stops = [
+    { label: "−2 EV", name: "Dark", css: "linear-gradient(160deg,#0b1220,#1c2b3a)" },
+    { label: "0 EV", name: "Natural", css: "linear-gradient(160deg,#31424f,#5d7484)" },
+    { label: "+2 EV", name: "Bright", css: "linear-gradient(160deg,#8fa5b5,#d7e6ee)" },
+  ];
+  return (
+    <div className="dt-brackets" aria-label="HDR bracket set: dark, natural and bright exposures merged into one photo">
+      {stops.map((s) => (
+        <div className="dt-bracket" key={s.label}>
+          <span className="dt-bracket-img" style={{ background: s.css }} />
+          <span className="dt-bracket-label">{s.label} · {s.name}</span>
+        </div>
+      ))}
+      <p className="dt-brackets-note">We merge the set into one photo, then apply the model's style.</p>
+    </div>
+  );
+}
+function Guide({ asset, slots, raw, template }) {
+  const ports = asset.ports?.length ? asset.ports : slots;
+  const groups = [];
+  if (template) {
+    groups.push({
+      label: "Works best with",
+      needs: [
+        ...(asset.fit?.houseTypes || []).map((h) => h.replace(/ Homes?$/, " homes")),
+        asset.fit?.photoRange ? asset.fit.photoRange + " photos" : null,
+        ...(asset.fit?.style || []),
+      ].filter(Boolean),
+      avoid: asset.avoid,
+    });
+    if (asset.needs?.length) groups.push({ label: "Shoot it like", needs: asset.needs, avoid: null });
+  } else if (raw) {
+    const bracketed = (asset.requirements || []).some((r) => /brackets/i.test(r));
+    return (
+      <section className="dt-guide" aria-label="What to upload">
+        <BracketDiagram show={bracketed} />
+        <GuideGroup needs={asset.needs} avoid={asset.avoid} />
+      </section>
+    );
+  } else if (ports?.length > 1) {
+    // Multi-slot presets: one chip group per numbered input so the guide
+    // mirrors the shot list exactly.
+    for (const p of ports) {
+      groups.push({ label: p.label, needs: p.needs, avoid: p.avoid });
+    }
+    const leftover = (asset.needs || []).filter(
+      (n) => !groups.some((g) => g.needs?.includes(n)),
+    );
+    if (leftover.length) groups.push({ label: "Overall", needs: leftover, avoid: asset.avoid });
+  } else {
+    groups.push({ needs: asset.needs, avoid: asset.avoid });
+  }
+  if (!groups.some((g) => g.needs?.length || g.avoid?.length)) return null;
+  return (
+    <section className="dt-guide" aria-label="What to upload for the best result">
+      <header className="dt-guide-head">
+        <h3>{template ? "Will this template fit your shoot?" : "What makes a good photo"}</h3>
+      </header>
+      {groups.map((g, i) => <GuideGroup key={i} {...g} />)}
+    </section>
   );
 }
 function Panel({ asset, member, tab, onBack, change, open, selected, remove, patch }) {
@@ -550,48 +738,33 @@ function Panel({ asset, member, tab, onBack, change, open, selected, remove, pat
           use.
         </p>
       )}
-      {preset && asset.requirements?.[0] && <p className="dt-hint">{asset.requirements[0]}</p>}
-      {template && (
+      {preset && asset.requirements?.[0] && !asset.needs && <p className="dt-hint">{asset.requirements[0]}</p>}
+      {template && !asset.needs && (
         <p className="dt-hint">
           Shoot it like a buyer's walkthrough — exterior approach, entry, living
           areas, kitchen, bedrooms, bathrooms and outdoor spaces. 15–40 wide-angle
           photos covering those rooms gives the template enough to cut with.
         </p>
       )}
+      {asset.categories?.length > 0 && (
+        <div className="dt-tags" aria-label="Categories and tags">
+          {asset.categories.map((c) => <span key={c} className="dt-tag-chip">{c}</span>)}
+        </div>
+      )}
+      <Guide asset={asset} slots={slots} raw={raw} template={template} />
       {video ? (
         <>
           <div className="dt-slots">
             {slots.map((slot, i) =>
-              slot.kind === "address" ? (
-                <div key={i} className="dt-slot dt-slot-field" title={slot.instruction}>
-                  <span className="dt-slot-num">{i + 1}</span>
-                  <label className="dt-slot-address">
-                    <span>{slot.label}</span>
-                    <input
-                      type="text"
-                      value={selected[i]?.value || ""}
-                      placeholder="Street, neighborhood or city"
-                      aria-label={slot.label}
-                      onChange={(e) =>
-                        patch(i, {
-                          kind: "address",
-                          name: slot.label,
-                          value: e.target.value,
-                        })
-                      }
-                    />
-                  </label>
-                  {selected[i]?.value ? (
-                    <button
-                      type="button"
-                      className="dt-slot-clear"
-                      aria-label={"Clear " + slot.label}
-                      onClick={() => remove(i)}
-                    >
-                      <CloseIcon />
-                    </button>
-                  ) : null}
-                </div>
+              isFieldSlot(slot) ? (
+                <FieldSlot
+                  key={i}
+                  slot={slot}
+                  index={i}
+                  filled={selected[i]}
+                  onPatch={patch}
+                  onRemove={remove}
+                />
               ) : (
                 <button key={i} title={slot.instruction} onClick={() => (selected[i] ? remove(i) : open(i))}>
                   <span className="dt-slot-num">{i + 1}</span>
@@ -613,30 +786,15 @@ function Panel({ asset, member, tab, onBack, change, open, selected, remove, pat
           {slots.length > 1 && (
             <ol className="dt-shotlist" aria-label="Shot list — the photos this preset needs, in order">
               {slots.map((slot, i) => {
-                if (slot.kind === "address") {
-                  const filled = selected[i];
+                if (isFieldSlot(slot)) {
                   return (
                     <li key={i}>
-                      <div className="dt-shotcard dt-shotcard-field">
-                        <span className="dt-shotcard-num">{i + 1}</span>
-                        <label className="dt-shotcard-address">
-                          <span className="dt-shotcard-label">{slot.label}</span>
-                          <input
-                            type="text"
-                            value={filled?.value || ""}
-                            placeholder="Street, neighborhood or city"
-                            aria-label={slot.label}
-                            onChange={(e) =>
-                              patch(i, {
-                                kind: "address",
-                                name: slot.label,
-                                value: e.target.value,
-                              })
-                            }
-                          />
-                        </label>
-                        <small>{filled?.value ? slot.instruction : "Optional — improves sun-position accuracy"}</small>
-                      </div>
+                      <ShotFieldCard
+                        slot={slot}
+                        index={i}
+                        filled={selected[i]}
+                        onPatch={patch}
+                      />
                     </li>
                   );
                 }
