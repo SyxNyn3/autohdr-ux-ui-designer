@@ -147,6 +147,18 @@ that scrolled away.
      as `?address=` and shows as a dismissible "Address: …" chip.
    - Saved-post snapshots and creator-profile post rows display the address,
      and My Library's Saved posts shelf shows it too.
+3. **Publish flow** (`src/feed/publish-data.js`, `src/feed/index.jsx`,
+   `feed.css`) — the Share sheet is now a composer in the Instagram/CapCut
+   pattern: media preview with a "Made with …" tool chip, editable caption,
+   and a **property address field** (prefilled, feeds the address filter —
+   matching the walkthrough's house-photo + address workflow). "Post to feed"
+   shows a simulated Posting… state, then a "You're live" panel with a View in
+   feed deep link. Published posts persist in `localStorage`
+   (`autohdr-published-v1`, capped at 50), render as author "You" with their
+   caption under the identity block, keep working "Try on my shoot" links via
+   the copied media snapshot, top the Newest sort (under the pinned Featured
+   post), and show up in creator profiles and the address filter. Copy link
+   still works alongside posting. Clearly labeled simulated — nothing uploads.
 
 ## Bounty demands checklist
 

@@ -465,3 +465,119 @@
   white-space: nowrap;
   vertical-align: bottom;
 }
+
+/* Publish composer (Share sheet) and the caption on published posts. */
+.kit-feed-compose-preview {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 28px;
+}
+.kit-feed-compose-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.kit-feed-compose-tool {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(8px);
+  padding: 4px 10px;
+  font-size: 11px;
+  color: #b7fff4;
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kit-feed-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.kit-feed-field > span {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.kit-feed-field input,
+.kit-feed-field textarea {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 13px;
+  padding: 9px 12px;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+}
+.kit-feed-field input:focus,
+.kit-feed-field textarea:focus {
+  border-color: rgba(99, 229, 212, 0.55);
+}
+.kit-feed-compose-note {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 11px;
+  margin: 0;
+}
+.kit-feed-compose-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.kit-feed-published {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 12px 0 4px;
+}
+.kit-feed-published-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(99, 229, 212, 0.14);
+  border: 1px solid rgba(99, 229, 212, 0.45);
+  color: #63e5d4;
+  font-size: 24px;
+}
+.kit-feed-published h2 {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.kit-feed-published p {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+  margin: 0;
+}
+.kit-feed-published-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+.kit-feed-caption {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  max-width: 62%;
+  margin-top: 2px;
+}
+@media (max-width: 767px) {
+  .kit-feed-caption {
+    max-width: 100%;
+  }
+}

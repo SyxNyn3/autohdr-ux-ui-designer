@@ -19,6 +19,11 @@ import {
   subscribeLibrary,
   toggleSavedPost,
 } from "../library-data";
+import {
+  publishPost,
+  readPublished,
+  subscribePublished,
+} from "./publish-data";
 import "./feed.css";
 const FEED_DAY_MS = 864e5;
 function readLocation() {
@@ -55,7 +60,33 @@ const RATING_OPTIONS = [
 function Feed({ kit, onOpen }) {
   const [route, setRoute] = useState(readLocation);
   const { category, post: initialPostId, media: initialMediaId } = route;
-  const allPosts = useMemo(() => buildPosts(kit), [kit]);
+  // Locally published posts ("Post to feed") merge into the same pipeline as
+  // kit posts so filters, sorting, profiles and deep links all treat them
+  // like any other post. They persist in localStorage via publish-data.js.
+  const published = useSyncExternalStore(subscribePublished, readPublished, readPublished);
+  const publishedPosts = useMemo(
+    () =>
+      published.map((entry) => ({
+        id: entry.id,
+        category: entry.feedCategory,
+        title: entry.caption || entry.address || "Shared post",
+        caption: entry.caption,
+        address: entry.address,
+        creatorName: "You",
+        likes: 0,
+        rating: 0,
+        ratingCount: 0,
+        publishedAt: entry.publishedAt,
+        sample: false,
+        published: true,
+        media: entry.media,
+      })),
+    [published],
+  );
+  const allPosts = useMemo(
+    () => [...buildPosts(kit), ...publishedPosts],
+    [kit, publishedPosts],
+  );
   // Creator profiles cover every post a photographer has anywhere in the
   // feed — kit posts plus the stock samples, which live outside allPosts.
   const allFeedPosts = useMemo(() => {
@@ -1014,6 +1045,7 @@ function FeedIdentity({ post, mediaIndex, onCreator, onAddress }) {
           </button>
         )}
       </p>
+      {post.caption && <p className="kit-feed-caption">{post.caption}</p>}
     </div>
   );
 }
@@ -1023,6 +1055,10 @@ function FeedActions({ post, mediaIndex }) {
   const library = useSyncExternalStore(subscribeLibrary, readLibrary, readLibrary);
   const postSaved = Boolean(library.savedPosts[post.id]);
   const [shareOpen, setShareOpen] = useState(false);
+  const [composerPhase, setComposerPhase] = useState("compose");
+  const [caption, setCaption] = useState("");
+  const [address, setAddress] = useState("");
+  const [doneId, setDoneId] = useState("");
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState("");
   const average = reaction.rating
@@ -1062,7 +1098,17 @@ function FeedActions({ post, mediaIndex }) {
           <HeartIcon filled={Boolean(reaction.liked)} />
           <span>{post.likes + Number(Boolean(reaction.liked))}</span>
         </button>
-        <button type="button" aria-label="Share photoshoot" onClick={() => setShareOpen(true)}>
+        <button
+          type="button"
+          aria-label="Share photoshoot"
+          onClick={() => {
+            setCaption(post.title || "");
+            setAddress(post.address || "");
+            setComposerPhase("compose");
+            setDoneId("");
+            setShareOpen(true);
+          }}
+        >
           <ShareIcon />
           <span>Share</span>
         </button>
@@ -1117,34 +1163,114 @@ function FeedActions({ post, mediaIndex }) {
         <Modal
           open
           onClose={() => setShareOpen(false)}
-          className="w-[min(380px,94vw)]"
+          className="w-[min(420px,94vw)]"
           contentClassName="gap-3 p-6 text-white"
         >
-          <div className={s.filterHeading}>
-            <h2>Share photoshoot</h2>
-            <Button
-              variant="glass"
-              size="icon"
-              aria-label="Close sharing"
-              onClick={() => setShareOpen(false)}
-            >
-              ×
-            </Button>
-          </div>
-          <input
-            className="kit-feed-share"
-            aria-label="Photoshoot link"
-            readOnly
-            value={url()}
-            onFocus={(e) => e.currentTarget.select()}
-          />
-          <Button variant="glass" onClick={copy}>
-            {copied ? "Link copied" : "Copy Link"}
-          </Button>
-          {message && (
-            <p role="status" className="text-xs text-white/60">
-              {message}
-            </p>
+          {composerPhase === "done" ? (
+            <div className="kit-feed-published" role="status">
+              <span className="kit-feed-published-check" aria-hidden="true">✓</span>
+              <h2>You're live</h2>
+              <p>Your post is at the top of the feed, tagged to its address.</p>
+              <div className="kit-feed-published-actions">
+                <Button
+                  variant="glass"
+                  onClick={() => {
+                    setShareOpen(false);
+                    location.hash =
+                      "#/feed/" +
+                      (post.shareCategory || "shoot") +
+                      "?post=" +
+                      encodeURIComponent(doneId);
+                  }}
+                >
+                  View in feed
+                </Button>
+                <Button variant="dark" onClick={() => setShareOpen(false)}>
+                  Done
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className={s.filterHeading}>
+                <h2>Share photoshoot</h2>
+                <Button
+                  variant="glass"
+                  size="icon"
+                  aria-label="Close sharing"
+                  onClick={() => setShareOpen(false)}
+                >
+                  ×
+                </Button>
+              </div>
+              <div className="kit-feed-compose-preview">
+                {(() => {
+                  const media = post.media[mediaIndex ?? 0];
+                  return media?.src ? (
+                    <img src={media.poster ?? media.src} alt="" />
+                  ) : (
+                    <span aria-hidden="true">▶</span>
+                  );
+                })()}
+                <span className="kit-feed-compose-tool">
+                  Made with {post.media[mediaIndex ?? 0]?.assetName || "this tool"}
+                </span>
+              </div>
+              <label className="kit-feed-field">
+                <span>Caption</span>
+                <textarea
+                  rows={2}
+                  value={caption}
+                  onChange={(event) => setCaption(event.target.value)}
+                  placeholder="Tell photographers what you shot"
+                />
+              </label>
+              <label className="kit-feed-field">
+                <span>Property address</span>
+                <input
+                  type="text"
+                  value={address}
+                  onChange={(event) => setAddress(event.target.value)}
+                  placeholder="Street, neighborhood or city"
+                />
+              </label>
+              <p className="kit-feed-compose-note">
+                Posting is simulated — the post stays in this browser and never
+                uploads your photos.
+              </p>
+              <div className="kit-feed-compose-actions">
+                <Button variant="glass" onClick={copy}>
+                  {copied ? "Link copied" : "Copy link"}
+                </Button>
+                <Button
+                  variant="dark"
+                  disabled={composerPhase === "posting"}
+                  onClick={() => {
+                    setComposerPhase("posting");
+                    // Simulated publish delay so the "Posting…" state reads
+                    // like a real share sheet before the post goes live.
+                    setTimeout(() => {
+                      const entry = publishPost({
+                        feedCategory: post.shareCategory || "shoot",
+                        caption,
+                        address,
+                        toolName: post.media[mediaIndex ?? 0]?.assetName || "",
+                        media: post.media,
+                      });
+                      setDoneId(entry.id);
+                      setComposerPhase("done");
+                    }, 900);
+                  }}
+                >
+                  {composerPhase === "posting" ? "Posting…" : "Post to feed"}
+                </Button>
+              </div>
+              {message && (
+                <p role="status" className="text-xs text-white/60">
+                  {message}
+                </p>
+              )}
+            </>
           )}
         </Modal>
       )}
