@@ -9,7 +9,9 @@ import { QClayRating } from "@/shared/components/QClayRating";
 import { useSyncExternalStore } from "react";
 import {
   readLibrary,
+  readToolDraft,
   recordRecentTool,
+  recordToolDraft,
   subscribeLibrary,
   toggleSavedTool,
 } from "./library-data";
@@ -782,7 +784,9 @@ function Workspace({ asset: initialAsset, member: initialMember, tab, onBack }) 
   const [view, changeView] = useState("Creator Example"),
     [override, choose] = useState(null);
   const [picker, open] = useState(null),
-    [selected, pick] = useState([]);
+    // Reopening a tool resumes the shoot draft — slot picks and typed
+    // inputs (address, etc.) survive navigation and reloads.
+    [selected, pick] = useState(() => readToolDraft(initialAsset.id)?.slots ?? []);
   const asset = override?.asset ?? initialAsset;
   const member = override?.member ?? initialMember;
   const scroll = useRef(null),
@@ -820,16 +824,22 @@ function Workspace({ asset: initialAsset, member: initialMember, tab, onBack }) 
           ...(showListing ? LISTING_PHOTOS : []),
         ]
       : [];
+  // Every selection change also writes the shoot draft, so "Save to My
+  // Library" captures the photographer's actual inputs — not just the tool.
+  function commit(next) {
+    pick(next);
+    recordToolDraft(asset.id, next);
+  }
   function select(item) {
     if (picker === "model") {
       choose(item);
-      if (asset.kind === "video") pick([]);
+      if (asset.kind === "video") commit([]);
       if (scroll.current) scroll.current.scrollTop = 0;
-    } else if (picker === "files") pick([...selected, item]);
+    } else if (picker === "files") commit([...selected, item]);
     else {
       const next = [...selected];
       next[picker] = item;
-      pick(next);
+      commit(next);
     }
     open(null);
   }
@@ -837,14 +847,14 @@ function Workspace({ asset: initialAsset, member: initialMember, tab, onBack }) 
     const next = [...selected];
     if (asset.kind === "video") next[index] = null;
     else next.splice(index, 1);
-    pick(next);
+    commit(next);
   }
   // Non-photo inputs (address, text, choices) write straight into the slot —
   // no file picker involved.
   function patch(index, item) {
     const next = [...selected];
     next[index] = item;
-    pick(next);
+    commit(next);
   }
   const key = asset.id + ":" + member.key;
   // Every tool visit lands on the Library "Recently viewed" shelf.

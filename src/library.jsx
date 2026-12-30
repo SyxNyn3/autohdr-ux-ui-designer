@@ -23,12 +23,17 @@ function displayFor(id) {
   return index >= 0 ? catalogAsset(catalog[index]) : null;
 }
 
-function ToolCard({ id, removable, onRemove }) {
+function ToolCard({ id, removable, hasDraft, onRemove }) {
   const asset = displayFor(id);
   if (!asset) return null;
   return (
     <div className="kit-lib-card" data-asset-id={asset.id}>
       <CatalogModelCard asset={asset} compact />
+      {hasDraft && (
+        <span className="kit-lib-draft" title="Your shoot inputs are saved — reopening this tool restores them">
+          Shoot saved
+        </span>
+      )}
       {removable && (
         <button
           type="button"
@@ -94,6 +99,7 @@ export default function Library() {
           key={item.id}
           id={item.id}
           removable={removable}
+          hasDraft={Boolean(library.drafts?.[item.id])}
           onRemove={removable ? () => toggleSavedTool({ id: item.id, title: item.title }, item.tab) : undefined}
         />
       ))}

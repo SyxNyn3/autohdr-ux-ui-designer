@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 const storageKey = "autohdr-library-v1";
 const MAX_RECENTS = 12;
 
-let state = { savedTools: {}, savedPosts: {}, recents: [] };
+let state = { savedTools: {}, savedPosts: {}, recents: [], drafts: {} };
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
   if (saved && typeof saved === "object") {
@@ -14,6 +14,7 @@ try {
       savedTools: saved.savedTools && typeof saved.savedTools === "object" ? saved.savedTools : {},
       savedPosts: saved.savedPosts && typeof saved.savedPosts === "object" ? saved.savedPosts : {},
       recents: Array.isArray(saved.recents) ? saved.recents : [],
+      drafts: saved.drafts && typeof saved.drafts === "object" ? saved.drafts : {},
     };
   }
 } catch {
@@ -51,6 +52,32 @@ export function toggleSavedTool(asset, tab) {
 }
 export function isToolSaved(id) {
   return Boolean(state.savedTools[id]);
+}
+
+// --- Shoot drafts ------------------------------------------------------
+// The slot selections a photographer makes on a tool page (photo picks and
+// text inputs like the property address) persist per tool so reopening the
+// tool resumes the shoot instead of starting over. Saved independently of
+// the bookmark toggle — a draft exists as soon as anything is selected.
+const MAX_DRAFT_SLOTS = 24;
+export function recordToolDraft(id, slots) {
+  const clean = (slots || [])
+    .slice(0, MAX_DRAFT_SLOTS)
+    .map((slot) =>
+      slot && typeof slot === "object"
+        ? slot.kind === "address"
+          ? { kind: "address", name: slot.name, value: slot.value }
+          : { image: slot.image, name: slot.name }
+        : null,
+    );
+  const drafts = { ...state.drafts };
+  if (clean.some(Boolean)) drafts[id] = { slots: clean, at: Date.now() };
+  else delete drafts[id];
+  state = { ...state, drafts };
+  persist();
+}
+export function readToolDraft(id) {
+  return state.drafts[id] || null;
 }
 
 // --- Recently viewed ---------------------------------------------------

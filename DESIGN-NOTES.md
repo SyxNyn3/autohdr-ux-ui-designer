@@ -302,6 +302,16 @@ Cross-cutting, because it's the product's domain:
     references files it doesn't ship. Pair them with the preset's new
     address slot for the walkthrough's exact house-photo + address
     scenario.
+11. **Shoot drafts** (`src/library-data.js`, `src/detail.jsx`,
+    `src/library.jsx`) — "Save to My Library" used to bookmark only the
+    bare tool, so a photographer who filled all five slots and typed the
+    address got back an empty preset — the shoot they made appeared to
+    vanish. Every slot selection (photo picks *and* text inputs like the
+    address) now auto-persists as a per-tool draft in localStorage;
+    reopening the tool restores the exact shoot, and Library cards carry
+    a "Shoot saved" badge so it's visible which tools have inputs waiting.
+    *Why:* saving is where a real photographer's work would live — the
+    draft makes the bookmark honest about what was actually saved.
 
 ## Bounty demands checklist
 
