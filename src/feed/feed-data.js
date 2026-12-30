@@ -122,6 +122,39 @@ export function buildPosts(kit) {
   });
 }
 
+// The Instagram ad that motivates the whole product (media/autohdr-
+// instagram.mp4, bundled locally). Pinned at the top of the feed so the
+// "saw the ad → recreate the shot" story is visible in one scroll — the
+// caption calls out the 0:36 Five Shot moment the brief points at.
+const AD_POST = {
+  id: "ad-instagram-001",
+  category: "shoot",
+  title: "Real footage or AI? The presets below might surprise you.",
+  caption:
+    "The post that started it all — real footage on top, AI presets below. At 0:36 the bottom clip is Five Shot Sunlit Architecture Montage: five photos, in order, become the sunset cut. Tap Try on my shoot to see exactly what it needs.",
+  address: "The Pool Pavilion",
+  creatorName: "AutoHDR",
+  likes: 12840,
+  rating: 4.9,
+  ratingCount: 312,
+  publishedAt: Date.now(),
+  sample: true,
+  media: [
+    {
+      id: "ad-clip",
+      src: "./assets/presets/clip-five-shot-sunlit-architecture-montage.jpg",
+      poster: "./assets/presets/clip-five-shot-sunlit-architecture-montage.jpg",
+      video: "./media/autohdr-instagram.mp4",
+      type: "video-preset",
+      assetName: "Five Shot Sunlit Architecture Montage",
+      assetId: "five-shot-sunlit-architecture-montage",
+      href: "?sample=1#/video-presets/five-shot-sunlit-architecture-montage",
+      inputs: [],
+      timeline: [],
+    },
+  ],
+};
+
 export function postsForCategory(posts, category) {
   const kitPosts = posts.filter(
     (post) =>
@@ -130,7 +163,11 @@ export function postsForCategory(posts, category) {
         post.media.some((asset) => asset.type + "s" === category)),
   );
 
-  return [...stockPosts(category), ...kitPosts];
+  // The campaign post opens the default feed and also appears in the
+  // preset feed it demonstrates.
+  const lead =
+    category === "shoot" || category === "video-presets" ? [AD_POST] : [];
+  return [...lead, ...stockPosts(category), ...kitPosts];
 }
 
 // Reactions for this exercise stay in this browser, including in file mode.

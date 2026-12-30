@@ -176,8 +176,10 @@ function Feed({ kit, onOpen }) {
 
   const liked = (post) => post.likes + Number(reactions[post.id]?.liked ?? false);
   const isFeatured = (post) =>
-    (category === "shoot" && post.id === "sample-complete") ||
-    (category === "video-presets" && post.id.startsWith("post-example-"));
+    (category === "shoot" &&
+      (post.id === "sample-complete" || post.id === "ad-instagram-001")) ||
+    (category === "video-presets" &&
+      (post.id === "ad-instagram-001" || post.id.startsWith("post-example-")));
   // The date range now applies to every sort: "filter by time" is a feed
   // filter, not only a window for the rating leaderboard sort.
   const inRange = (post) =>

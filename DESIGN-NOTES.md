@@ -313,6 +313,21 @@ Cross-cutting, because it's the product's domain:
     *Why:* saving is where a real photographer's work would live — the
     draft makes the bookmark honest about what was actually saved.
 
+## Round 8 — the ad, inside the product
+
+12. **Campaign post pinned atop the feed** (`src/feed/feed-data.js`,
+    `src/feed/index.jsx`) — `media/autohdr-instagram.mp4`, the real
+    Instagram ad the brief is built around, now renders as the first post
+    in both the default (Entire Photoshoots) feed and the Video Presets
+    feed. It plays as a normal video post — likes, comments, share, save
+    all work on it — with a caption calling out the 0:36 Five Shot moment,
+    "Try on my shoot" deep-linking into that preset's sample page, and a
+    "The Pool Pavilion" address that resolves to real feed posts. Pinned
+    via the same featured mechanism as the weekly spotlight. *Why:* the
+    bounty's whole narrative is "saw the ad → wanted to recreate the
+    shot" — showing the ad as the feed's opening post makes that story
+    visible in one scroll instead of implied by docs.
+
 ## Bounty demands checklist
 
 | Demand | Status |
