@@ -212,7 +212,14 @@ function FeedClip({ media, active }) {
     const player = video.current;
     if (!player || !active || seeking) return;
     let request;
-    const refresh = () => {
+    // Throttle React state updates to ~10Hz. Refreshing `time` on every
+    // video frame re-rendered the whole clip 60x/second and caused the
+    // visible stutter; the slider and labels don't need frame-rate updates.
+    let lastSync = 0;
+    const refresh = (force = false) => {
+      const now = performance.now();
+      if (!force && now - lastSync < 100) return;
+      lastSync = now;
       const t = player.ended ? player.duration : player.currentTime;
       if (!Number.isFinite(t)) return;
       setTime(t);
@@ -224,7 +231,12 @@ function FeedClip({ media, active }) {
       }
     };
     const events = ["loadedmetadata", "seeking", "seeked", "ended", "timeupdate"];
-    events.forEach((event) => player.addEventListener(event, refresh));
+    const forceEvents = new Set(["seeked", "ended"]);
+    const handlers = events.map((event) => {
+      const handler = () => refresh(forceEvents.has(event));
+      player.addEventListener(event, handler);
+      return [event, handler];
+    });
     if (player.requestVideoFrameCallback) {
       const step = () => {
         refresh();
@@ -234,7 +246,7 @@ function FeedClip({ media, active }) {
     }
     return () => {
       if (request != null) player.cancelVideoFrameCallback(request);
-      events.forEach((event) => player.removeEventListener(event, refresh));
+      handlers.forEach(([event, handler]) => player.removeEventListener(event, handler));
     };
   }, [active, seeking]);
   const seek = (value) => {
@@ -251,7 +263,7 @@ function FeedClip({ media, active }) {
             {input.video ? (
               <video
                 ref={inputVideo}
-                src={active ? input.src : void 0}
+                src={input.src}
                 poster={input.poster}
                 muted
                 playsInline
@@ -272,7 +284,7 @@ function FeedClip({ media, active }) {
         <figure className={s.outputPanel}>
           <video
             ref={video}
-            src={active ? media.video : void 0}
+            src={media.video}
             poster={media.poster ?? media.src}
             playsInline
             muted={muted}
