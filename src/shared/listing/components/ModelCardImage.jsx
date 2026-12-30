@@ -16,6 +16,7 @@ import {
   mutePreviewAudio,
   togglePreviewAudio
 } from "@/shared/utils/preview-audio";
+import { registerPreviewTurn } from "@/shared/utils/preview-turnstile";
 function ModelCardImage({
   src,
   playSrc,
@@ -33,39 +34,76 @@ function ModelCardImage({
   const gifSrc = !videoSrc && playSrc && isMotionPresetPreview(playSrc) ? playSrc : void 0;
   const remote = src.startsWith("data:") || /^https?:\/\//.test(src);
   const poster = src && !isVideoPresetPreview(src) ? src : void 0;
+  const turnRef = useRef(null);
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    let visible = false;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // autoPlayWhenVisible cards don't each decide for themselves — they take
+    // turns through preview-turnstile so only one preview video plays at a
+    // time. Hovering the card claims the turn until the pointer leaves.
+    if (autoPlayWhenVisible) {
+      const canPlay = () =>
+        !document.hidden && (!reducedMotion.matches || !video.muted);
+      const turn = registerPreviewTurn(
+        () => {
+          if (canPlay()) autoplayPreview(video);
+          else {
+            mutePreviewAudio(video);
+            video.pause();
+          }
+        },
+        () => {
+          mutePreviewAudio(video);
+          video.pause();
+        },
+        () =>
+          Number.isFinite(video.duration) && video.duration > 0
+            ? video.duration * 1000
+            : undefined
+      );
+      turnRef.current = turn;
+      const observer = new IntersectionObserver(
+        ([entry]) => turn.setVisible(entry.isIntersecting),
+        { threshold: 0.2 }
+      );
+      observer.observe(video);
+      return () => {
+        observer.disconnect();
+        turn.destroy();
+        turnRef.current = null;
+        mutePreviewAudio(video);
+        video.pause();
+      };
+    }
+    let visible = false;
     const syncPlayback = () => {
-      const shouldPlay = !document.hidden && (autoPlayWhenVisible ? visible && (!reducedMotion.matches || !video.muted) : hoverPlayback);
+      const shouldPlay = !document.hidden && hoverPlayback;
       if (shouldPlay) autoplayPreview(video);
       else {
         mutePreviewAudio(video);
         video.pause();
-        if (!autoPlayWhenVisible) video.currentTime = 0;
+        video.currentTime = 0;
       }
     };
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        syncPlayback();
-      },
-      { threshold: 0.2 }
-    );
-    if (autoPlayWhenVisible) observer.observe(video);
     document.addEventListener("visibilitychange", syncPlayback);
     reducedMotion.addEventListener("change", syncPlayback);
     syncPlayback();
     return () => {
-      observer.disconnect();
       document.removeEventListener("visibilitychange", syncPlayback);
       reducedMotion.removeEventListener("change", syncPlayback);
       mutePreviewAudio(video);
       video.pause();
     };
   }, [hoverPlayback, autoPlayWhenVisible, videoSrc]);
+  // Pointer-over claims the playback turn for this card; leaving hands it
+  // back to the rotation. Touch devices have no hover, so rotation just runs.
+  useEffect(() => {
+    const turn = turnRef.current;
+    if (!turn) return;
+    if (hovered) turn.claim();
+    else turn.release();
+  }, [hovered]);
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;

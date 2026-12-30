@@ -5664,3 +5664,19 @@ sentinel { }
 .ShowcaseVideo-module-scss-module__lrfO2q__play:hover { background: rgba(255, 255, 255, 0.12); }
 .ShowcaseVideo-module-scss-module__lrfO2q__play:focus-visible { outline-offset: 2px; outline: 2px solid rgb(255, 255, 255); }
 .ShowcaseVideo-module-scss-module__lrfO2q__playIcon { width: 45%; height: 45%; }
+/* The desktop catalog intro overlaid the integration links on the title's
+   grid cell; at wide/fullscreen widths the centered heading grows into the
+   links and the words collide. Stack them like the <=1100px layout does at
+   every width so nothing overlaps. */
+.CatalogBrowser-module-scss-module__RHf2sa__introHeading {
+  display: block;
+}
+.CatalogBrowser-module-scss-module__RHf2sa__introHeading > h1 {
+  margin-inline: auto;
+}
+.CatalogIntegrationLinks-module-scss-module__cCZknW__links {
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 0;
+  text-align: center;
+}

@@ -75,11 +75,19 @@
   color: #ffffff73;
   font-size: 14px;
 }
+/* Same column grid as the tool shelves (modelCardAppearance.grid) so Saved
+   posts, Saved tools and Recently viewed shrink and grow together. */
 .kit-lib-posts {
   margin-top: 16px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+@media (max-width: 767px) {
+  .kit-lib-posts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
 }
 .kit-lib-post {
   border: 1px solid #ffffff14;
@@ -91,7 +99,7 @@
 }
 .kit-lib-post-media {
   display: block;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 2 / 1;
   background: #000;
 }
 .kit-lib-post-media img {

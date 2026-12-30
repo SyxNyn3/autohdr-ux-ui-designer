@@ -211,6 +211,31 @@ Cross-cutting, because it's the product's domain:
   the housing-native version of Instagram's location tag — and it makes
   "show me everything at 840 Cedar Lane" a one-click question.
 
+## Round 5 — playback restraint + layout fixes
+
+1. **One preview video at a time** (`src/shared/utils/preview-turnstile.js`,
+   `src/shared/listing/components/ModelCardImage.jsx`) — catalog grids with
+   `autoPlayWhenVisible` (video templates, video presets, and everything on
+   mobile) previously let *every* visible card's video decode simultaneously
+   — dozens of videos at once, which dragged the page, worse when zoomed.
+   Cards now register with a turnstile that grants playback to one card at a
+   time, rotating down the visible list in DOM order; each card plays through
+   one loop (dwell = clip duration, clamped 2.5–12s, 6s fallback) before the
+   turn passes. Hovering a card claims the turn until the pointer leaves —
+   the only interruption to the rotation. Hidden-tab and reduced-motion rules
+   are unchanged. Verified: 9 template cards → exactly 1 playing, rotating
+   (`film-the-one` → `film-morning-veil`).
+2. **Library shelves scale in unison** (`src/library.css`) — Saved posts used
+   `auto-fill minmax(220px)` while tool shelves use a fixed 3-column grid, so
+   post photos stayed big while tool cards shrank. Posts now share the same
+   `grid-cols-3 / max-md:grid-cols-2` columns and 2:1 media ratio as the tool
+   cards.
+3. **Catalog intro overlap fix** (`editor-base.css`) — on wide/fullscreen
+   widths the centered intro title grew into the "Use in your AI Agent |
+   Platform | Shooting Breakdowns" links, which shared its grid cell by
+   design (`grid-area: 1/1`). The links now stack centered under the title at
+   every width, matching the existing ≤1100px layout.
+
 ## Bounty demands checklist
 
 | Demand | Status |
