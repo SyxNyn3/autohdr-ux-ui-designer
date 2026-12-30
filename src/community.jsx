@@ -18,6 +18,10 @@ function openInputs(media) {
   else location.href = "?sample=1&example=" + encodeURIComponent(media.id) + hash;
 }
 
+// Studio destinations are buttons (not links) — without onPick they threw
+// and did nothing, which is why the feed felt like a dead end.
+const goStudio = (id) => { location.hash = "#/" + id; };
+
 function Community() {
   const [path, setPath] = useState(currentPath);
   const tool = path === "#/feed/examples" ? examples[0] : examples.find(item => path === "#/" + item.type + "/" + item.id);
@@ -34,7 +38,7 @@ function Community() {
     <Chrome tab="feed" detail={Boolean(tool)} sideNav/>
     {path === "#/feed/empty" ?
       <main className="kit-feed-start kit-side-layout">
-        <SideNav />
+        <SideNav onPick={goStudio} />
         <div className="kit-side-main">
           <h1>Live Feed</h1>
           <Button id="populate" variant="dark" size="md" onClick={() => location.hash = "#/feed/shoot"}>
@@ -43,13 +47,13 @@ function Community() {
         </div>
       </main>
       : tool ? <div className="kit-side-layout">
-          <SideNav />
+          <SideNav onPick={goStudio} />
           <div className="kit-side-main">
             <Review key={tool.id} tool={tool} examples={examples}/>
           </div>
         </div>
       : <div className="kit-immersive">
-          <SideNav />
+          <SideNav onPick={goStudio} />
           <Feed kit={kit} onOpen={openInputs}/>
         </div>}
   </div>;
