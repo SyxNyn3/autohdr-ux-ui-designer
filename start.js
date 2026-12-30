@@ -1,7 +1,8 @@
 // The three views share one static entry point, including in a downloaded kit.
 (() => {
-  // Direct opens of the extracted kit should match the guided preview.
-  if (!location.hash && !location.search) history.replaceState(null, "", "#/video-presets");
+  // Direct opens land on New Upload — the hero/upload page is the front door,
+  // not a catalog tab.
+  if (!location.hash && !location.search) history.replaceState(null, "", "#/upload");
   function view() {
     const hash = location.hash.split("?")[0];
     if (/^#\/feed(?:\/|$)/.test(hash) || /^#\/(photo|video)-presets\/example-/.test(hash)) return "community";
