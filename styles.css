@@ -634,3 +634,80 @@ dialog button { position: fixed; top: 16px; right: 16px; background: #111b; bord
   white-space: nowrap;
 }
 .heading .toFeed { margin-top: 10px; }
+
+/* Sample-page side rail: mirrors src/side-nav.jsx on the React views so the
+   Recreate pages carry the same full site nav. Desktop only — narrower
+   screens keep the header menu and phone dock. */
+.siteSide {
+  display: none;
+}
+@media (min-width: 1194px) {
+  .siteSide {
+    position: fixed;
+    left: 24px;
+    top: 116px;
+    bottom: 24px;
+    z-index: 30;
+    width: 216px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .siteSideHead {
+    padding: 2px 4px 10px;
+    color: #ffffff59;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .siteSideGroup {
+    margin: 12px 4px 2px;
+    color: #ffffff40;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .siteSide :is(a, .siteSideDead) {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 12px;
+    color: rgba(255, 255, 255, 0.58);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .siteSide svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+  }
+  .siteSide a:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .siteSideDead {
+    color: rgba(255, 255, 255, 0.32);
+    cursor: default;
+  }
+  /* The rail replaces the desktop top-menu destinations and account buttons. */
+  .destinations .wide,
+  .navActions {
+    display: none;
+  }
+  /* Make room for the rail beside the tool-inputs sidebar. */
+  .editor {
+    padding-left: 268px;
+  }
+}

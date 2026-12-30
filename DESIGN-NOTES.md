@@ -139,6 +139,14 @@ The bounty asks for two things, and everything below serves one of them:
 - **Catalog search** — field above every grid filtering by tool name,
   summary, creator and card author, with a query-aware empty state. 33+
   tools and 130+ posts needed a text path besides category tabs.
+- **Sample-page side rail** (`index.html` sample template, `styles.css`) —
+  the Recreate/"Try on my shoot" pages are non-React (`app.js`), so they got
+  a static copy of the same rail: Studio/Explore/Company/Account groups with
+  the same icons, fixed left at ≥1194px (the old top-nav breakpoint), hidden
+  below it where the header menu and phone dock already cover navigation.
+  The desktop top-menu destinations and account buttons step aside there;
+  Library was added to the mobile menu overlay. `.editor` gains left padding
+  so the rail doesn't cover the tool-inputs sidebar.
 - **Chrome polish** — `aria-disabled` controls now *look* disabled (they
   previously rendered identically to working buttons, which read as broken);
   Library added to desktop + mobile menus; dock pill handles the route;
