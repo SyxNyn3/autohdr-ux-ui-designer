@@ -24,7 +24,7 @@ import "./detail.css";
 // scenario (house photos + the property address). They appear at the end of
 // every "Choose a sample photo" picker so slots can be filled with a real
 // shoot instead of only the bundled examples.
-const LISTING_PHOTOS = Array.from({ length: 18 }, (_, i) => ({
+const LISTING_PHOTOS = Array.from({ length: 36 }, (_, i) => ({
   image:
     "./media/listings/4314-evanston/photo-" +
     String(i + 1).padStart(2, "0") +

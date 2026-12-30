@@ -293,7 +293,7 @@ Cross-cutting, because it's the product's domain:
    flows treat them uniformly. *Why:* `README.md` says inputs can be "text,
    video, audio, a number, a yes/no choice, a link" — the UI now proves it
    scales past photos, on the exact preset Matt's brief spotlights.
-10. **Local test listing** (`media/listings/`, gitignored) — 18 real MLS
+10. **Local test listing** (`media/listings/`, gitignored) — all 36 MLS
     photos of 4314 Evanston Blvd N, North Charleston SC pulled from the
     syndicated listing (Zillow itself is bot-walled) so the designer can
     run the recreate flow with an actual house shoot. They join every
