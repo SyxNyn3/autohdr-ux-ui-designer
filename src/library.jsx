@@ -52,6 +52,7 @@ function PostCard({ post, onRemove }) {
       <div className="kit-lib-post-body">
         <a className="kit-lib-post-title" href={post.href}>{post.title}</a>
         <span className="kit-lib-post-creator">{post.creatorName}</span>
+        {post.address && <span className="kit-lib-post-address">{post.address}</span>}
         <button
           type="button"
           className="kit-lib-unsave kit-lib-unsave-inline"

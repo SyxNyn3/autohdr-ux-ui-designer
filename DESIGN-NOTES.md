@@ -122,6 +122,32 @@ that scrolled away.
    added to desktop + mobile menus, dock pill handles the library route, and
    header/dock icon buttons got consistent hover feedback.
 
+## Round 4 — everything in the side menu + housing/address layer
+
+1. **Full site nav in the rail** (`src/side-nav.jsx`, `src/chrome.jsx`,
+   `src/main.jsx`, `src/community.jsx`, `src/sidebar.css`) — the rail now
+   carries every top-menu destination in three groups: **Studio** (the five
+   create tabs + My Library), **Explore** (Live Feed), **Company** (Listings,
+   Automations, Pricing, API, Knowledge, Contact, Support) and **Account**
+   (Book a Demo, Sign In). Company/Account entries render disabled — they
+   don't exist in the offline kit, but a real nav shows where they live.
+   `Chrome` takes a `sideNav` flag that removes the desktop top-menu
+   destinations wherever a rail exists. The rail now also appears on the two
+   immersive fixed-shell views — tool detail (`.dt-page`) and the live feed —
+   which shift right via `html[data-side-nav]` offsets (268px open / 108px
+   collapsed, synced from the rail's collapse state). Feed empty state and
+   comparison review pages use the normal `kit-side-layout` flow.
+2. **Housing/address functionality** (`src/feed/index.jsx`, `feed.css`,
+   `src/library.jsx`, `src/library.css`) — every post's property address is
+   now a first-class filter:
+   - The address under each post's creator line is a button that filters the
+     feed to that address (works in the page feed and the full viewer).
+   - The filter sheet has an **Address** search field (street, neighborhood
+     or city — substring match on `post.address`); the filter is deep-linkable
+     as `?address=` and shows as a dismissible "Address: …" chip.
+   - Saved-post snapshots and creator-profile post rows display the address,
+     and My Library's Saved posts shelf shows it too.
+
 ## Bounty demands checklist
 
 | Demand | Status |

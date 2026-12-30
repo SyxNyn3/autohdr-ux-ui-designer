@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronRightIcon } from "@/shared/icons/ChevronRightIcon";
 import { EDIT_LANDING_TABS } from "@/app/edit/_config/edit-landing";
 import "./sidebar.css";
@@ -28,6 +28,19 @@ const SIDE_ICONS = {
 
 const COLLAPSED_KEY = "autohdr-side-collapsed";
 
+const FEED_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="4"/><path d="m10 8 5 4-5 4z" fill="currentColor" stroke="none"/></svg>
+);
+const DEAD_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/></svg>
+);
+
+// Destinations that exist in the product but not in this offline kit. They
+// stay visible — a real nav shows where things live — but render disabled so
+// nothing looks clickable that isn't.
+const COMPANY_LINKS = ["Listings", "Automations", "Pricing", "API", "Knowledge", "Contact", "Support"];
+const ACCOUNT_LINKS = ["Book a Demo", "Sign In"];
+
 // Persistent rail shared by the marketplace landing and My Library: the five
 // create destinations plus Library stay pinned while content scrolls, and the
 // collapse state persists across visits.
@@ -35,6 +48,12 @@ export function SideNav({ selectedId, onPick }) {
   const [collapsed, setCollapsed] = useState(() => {
     try { return localStorage.getItem(COLLAPSED_KEY) === "1"; } catch { return false; }
   });
+  // Immersive views (tool detail, live feed) are position:fixed shells, so
+  // their CSS needs the rail width as a data attribute on <html>.
+  useEffect(() => {
+    document.documentElement.dataset.sideNav = collapsed ? "collapsed" : "open";
+    return () => { delete document.documentElement.dataset.sideNav; };
+  }, [collapsed]);
   const toggle = () =>
     setCollapsed((value) => {
       const next = !value;
@@ -72,6 +91,25 @@ export function SideNav({ selectedId, onPick }) {
       <nav>
         {EDIT_LANDING_TABS.map((tab) => item(tab.id, tab.label, SIDE_ICONS[tab.id], null))}
         {item("library", "My Library", SIDE_ICONS.library, "#/library")}
+        <p className="kit-side-group">Explore</p>
+        <a className="kit-side-item" href="#/feed/shoot" aria-current={location.hash.startsWith("#/feed") ? "page" : undefined}>
+          {FEED_ICON}
+          <span className="kit-side-label">Live Feed</span>
+        </a>
+        <p className="kit-side-group">Company</p>
+        {COMPANY_LINKS.map((label) => (
+          <span key={label} className="kit-side-item kit-side-dead" aria-disabled="true">
+            {DEAD_ICON}
+            <span className="kit-side-label">{label}</span>
+          </span>
+        ))}
+        <p className="kit-side-group">Account</p>
+        {ACCOUNT_LINKS.map((label) => (
+          <span key={label} className="kit-side-item kit-side-dead" aria-disabled="true">
+            {DEAD_ICON}
+            <span className="kit-side-label">{label}</span>
+          </span>
+        ))}
       </nav>
     </aside>
   );

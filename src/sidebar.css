@@ -138,3 +138,51 @@
     padding: 0;
   }
 }
+
+/* Group labels and disabled site links inside the rail. */
+.kit-side-group {
+  margin: 12px 4px 2px;
+  color: #ffffff40;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.kit-side-dead {
+  color: rgba(255, 255, 255, 0.32);
+  cursor: default;
+}
+.kit-side-dead:hover {
+  color: rgba(255, 255, 255, 0.32);
+  background: none;
+}
+.kit-side[data-collapsed="true"] .kit-side-group {
+  margin: 12px 4px 2px;
+  font-size: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 10px;
+}
+
+/* Immersive views: the tool detail page and the live feed are fixed
+   full-screen shells, so the rail floats at the left and each shell shifts
+   right to make room. Mobile keeps the shell edge-to-edge. */
+.kit-immersive .kit-side {
+  position: fixed;
+  left: 24px;
+  top: 124px;
+  z-index: 45;
+}
+@media (min-width: 768px) {
+  html[data-side-nav="open"] .kit-immersive .dt-page,
+  html[data-side-nav="open"] .kit-immersive .kit-live-feed {
+    left: 268px;
+  }
+  html[data-side-nav="collapsed"] .kit-immersive .dt-page,
+  html[data-side-nav="collapsed"] .kit-immersive .kit-live-feed {
+    left: 108px;
+  }
+}
+@media (max-width: 767px) {
+  .kit-immersive .kit-side {
+    display: none;
+  }
+}

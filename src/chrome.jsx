@@ -132,9 +132,13 @@ function RisingStars() {
   return <canvas aria-hidden="true" ref={ref} className="mx-auto h-full w-150 max-w-full" />;
 }
 
-export function Chrome({tab, detail}) {
+export function Chrome({tab, detail, sideNav}) {
   const feed = tab === "feed";
   const library = tab === "library";
+  // Landing pages and My Library carry the full nav in the side rail, so the
+  // desktop top-menu destinations step aside there. Detail pages and the
+  // immersive feed keep them — they have no sidebar.
+  const showTopNav = !sideNav;
   const [open, setOpen] = useState(false);
   const toggle = useRef(null);
   const menu = useRef(null);
@@ -177,7 +181,7 @@ export function Chrome({tab, detail}) {
     <header data-site-header="true" className={"fixed top-6 right-0 left-0 z-110 flex items-center justify-between px-4 xl:px-6 "+nav+"header"}>
       <button type="button" aria-label="Listings" {...unavailable} className={phone+" focus-visible:ring-1 focus-visible:ring-mint/60 "+nav+"phoneListings"}><Listings /></button>
       <Brand feed={feed} />
-      <Destinations feed={feed} library={library} />
+      {showTopNav && <Destinations feed={feed} library={library} />}
       <div className={"absolute top-1/2 left-1/2 xs:body-text-20-24 body-text-16-20 font-medium tracking-3 text-white text-nowrap kit-brand "+nav+"centerSlot shrink-0 xl:max-[1280px]:static xl:max-[1280px]:mx-4 xl:max-[1280px]:transform-none!"}>
         <Brand desktop feed={feed} />
       </div>

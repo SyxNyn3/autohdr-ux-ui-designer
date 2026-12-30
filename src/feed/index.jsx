@@ -34,6 +34,7 @@ function readLocation() {
     post: params.get("post"),
     media: params.get("media"),
     tool: params.get("tool"),
+    address: params.get("address"),
   };
 }
 const TIME_RANGES = [
@@ -92,6 +93,10 @@ function Feed({ kit, onOpen }) {
   // because of a stale or foreign id.
   const routeTool = normTool(route.tool);
   const toolFilter = toolOptions.some((tool) => tool.id === routeTool) ? routeTool : "";
+  // Housing feed: every post carries the property address it was shot at.
+  // The address filter is free text (deep-linkable) so "840 Cedar" or a
+  // neighborhood name narrows the feed to one property or area.
+  const addressFilter = route.address || "";
   useEffect(() => {
     function onHashChange() {
       setViewer(null);
@@ -148,6 +153,11 @@ function Feed({ kit, onOpen }) {
         !toolFilter || post.media.some((asset) => normTool(asset.assetId) === toolFilter),
     )
     .filter((post) => !ratingFilter || rated(post) >= Number(ratingFilter))
+    .filter(
+      (post) =>
+        !addressFilter ||
+        (post.address || "").toLowerCase().includes(addressFilter.toLowerCase()),
+    )
     .sort((a, b) => {
       if (sort === "liked") return liked(b) - liked(a);
       if (sort === "highest") return rated(b) - rated(a);
@@ -211,13 +221,30 @@ function Feed({ kit, onOpen }) {
   const changeTool = (value) => {
     const params = new URLSearchParams();
     if (value) params.set("tool", value);
+    if (addressFilter) params.set("address", addressFilter);
     const hash = "#/feed/" + category + (params.size ? "?" + params : "");
     try {
       history.replaceState(history.state, "", hash);
     } catch {
       location.hash = hash;
     }
-    setRoute({ category, tool: value || null });
+    setRoute({ category, tool: value || null, address: addressFilter || null });
+    scroller.current?.scrollTo({ top: 0 });
+  };
+  // Clicking a property address filters the feed to that address; clearing it
+  // restores the full category. Kept in the URL so an address-filtered feed
+  // can be shared like any other filtered view.
+  const changeAddress = (value) => {
+    const params = new URLSearchParams();
+    if (toolFilter) params.set("tool", toolFilter);
+    if (value) params.set("address", value);
+    const hash = "#/feed/" + category + (params.size ? "?" + params : "");
+    try {
+      history.replaceState(history.state, "", hash);
+    } catch {
+      location.hash = hash;
+    }
+    setRoute({ category, tool: toolFilter || null, address: value || null });
     scroller.current?.scrollTo({ top: 0 });
   };
   const changeSort = (value) => {
@@ -306,8 +333,13 @@ function Feed({ kit, onOpen }) {
           />
         </div>
       </header>
-      {(toolFilter || ratingFilter) && (
+      {(toolFilter || ratingFilter || addressFilter) && (
         <div className="kit-feed-chips">
+          {addressFilter && (
+            <button type="button" className="kit-feed-chip" onClick={() => changeAddress("")}>
+              Address: {addressFilter} ×
+            </button>
+          )}
           {toolFilter && (
             <button type="button" className="kit-feed-chip" onClick={() => changeTool("")}>
               {toolOptions.find((tool) => tool.id === toolFilter)?.name || "Tool"} ×
@@ -377,6 +409,7 @@ function Feed({ kit, onOpen }) {
                 initialMediaId={post.id === initialPostId ? initialMediaId : undefined}
                 onOpen={(index) => setViewer({ post: decorate(post), index })}
                 onCreator={setCreatorName}
+                onAddress={changeAddress}
               />
             )}
           </article>
@@ -481,6 +514,16 @@ function Feed({ kit, onOpen }) {
                 onChange={changeRange}
                 ariaLabel="Filter by date posted"
               />
+              <h3 className="kit-feed-filter-gap">Address</h3>
+              <input
+                type="search"
+                className="kit-feed-address"
+                defaultValue={addressFilter}
+                key={addressFilter}
+                placeholder="Street, neighborhood or city"
+                aria-label="Filter by property address"
+                onChange={(event) => changeAddress(event.target.value)}
+              />
             </div>
           </div>
           <Button variant="glass" className="mt-5" onClick={() => setFiltersOpen(false)}>
@@ -503,6 +546,10 @@ function Feed({ kit, onOpen }) {
             onCreator={(name) => {
               setViewer(null);
               setCreatorName(name);
+            }}
+            onAddress={(address) => {
+              setViewer(null);
+              changeAddress(address);
             }}
           />
         </Modal>
@@ -743,7 +790,10 @@ function CreatorProfile({ name, posts, onClose, onJump }) {
               )}
               <span className="kit-creator-post-body">
                 <strong>{post.title}</strong>
-                <small>{new Date(post.publishedAt).toLocaleDateString()}</small>
+                <small>
+                  {post.address ? post.address + " · " : ""}
+                  {new Date(post.publishedAt).toLocaleDateString()}
+                </small>
               </span>
             </button>
           </li>
@@ -753,7 +803,7 @@ function CreatorProfile({ name, posts, onClose, onJump }) {
     </Modal>
   );
 }
-function FeedPage({ post, mobile, active, initialMediaId, onOpen, onCreator }) {
+function FeedPage({ post, mobile, active, initialMediaId, onOpen, onCreator, onAddress }) {
   const [index, setIndex] = useState(0);
   const pages = useRef(null);
   const pageSize = mobile ? 1 : 6;
@@ -900,7 +950,7 @@ function FeedPage({ post, mobile, active, initialMediaId, onOpen, onCreator }) {
           </nav>
         </>
       )}
-      <FeedIdentity post={post} mediaIndex={Math.min(index * pageSize, post.media.length - 1)} onCreator={onCreator} />
+      <FeedIdentity post={post} mediaIndex={Math.min(index * pageSize, post.media.length - 1)} onCreator={onCreator} onAddress={onAddress} />
       <FeedActions
         post={post}
         mediaIndex={mobile ? Math.min(index, post.media.length - 1) : void 0}
@@ -908,7 +958,7 @@ function FeedPage({ post, mobile, active, initialMediaId, onOpen, onCreator }) {
     </>
   );
 }
-function FeedIdentity({ post, mediaIndex, onCreator }) {
+function FeedIdentity({ post, mediaIndex, onCreator, onAddress }) {
   const media = post.media[mediaIndex];
   return (
     <div className={s.identity}>
@@ -950,7 +1000,14 @@ function FeedIdentity({ post, mediaIndex, onCreator }) {
         </Button>
       </div>
       <p>
-        <span>{post.address}</span>
+        <button
+          type="button"
+          className="kit-feed-address-link"
+          title="Show everything shot at this address"
+          onClick={() => onAddress?.(post.address)}
+        >
+          {post.address}
+        </button>
         {!media.comparison && post.viewInputs && (
           <button className="kit-feed-inputs" type="button" onClick={() => post.viewInputs(media)}>
             View inputs
@@ -1020,6 +1077,7 @@ function FeedActions({ post, mediaIndex }) {
               title: post.title,
               creatorName: post.creatorName,
               avatar: post.avatar,
+              address: post.address,
               thumb: post.media[mediaIndex ?? 0]?.src,
               href:
                 "#/feed/" +
@@ -1093,7 +1151,7 @@ function FeedActions({ post, mediaIndex }) {
     </div>
   );
 }
-function FullViewer({ post, initialIndex, onClose, onCreator }) {
+function FullViewer({ post, initialIndex, onClose, onCreator, onAddress }) {
   const [index, setIndex] = useState(Math.max(0, Math.min(post.media.length - 1, initialIndex)));
   const filmstrip = useRef(null);
   useEffect(() => {
@@ -1169,7 +1227,7 @@ function FullViewer({ post, initialIndex, onClose, onCreator }) {
         )}
       </div>
       <div className={s.viewerFooter}>
-        <FeedIdentity post={post} mediaIndex={index} onCreator={onCreator} />
+        <FeedIdentity post={post} mediaIndex={index} onCreator={onCreator} onAddress={onAddress} />
         <FeedActions post={post} mediaIndex={index} />
       </div>
       <nav ref={filmstrip} className={s.filmstrip} aria-label="Photoshoot filmstrip">

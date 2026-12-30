@@ -2,6 +2,7 @@ import {useEffect, useState} from "react";
 import {createRoot} from "react-dom/client";
 import {Button} from "@/shared/components/Button";
 import {Chrome} from "./chrome";
+import {SideNav} from "./side-nav";
 import Feed from "./feed";
 import Review from "./review";
 
@@ -30,16 +31,27 @@ function Community() {
     window.scrollTo(0, 0);
   }, [path, tool]);
   return <div className="community-feed">
-    <Chrome tab="feed" detail={Boolean(tool)}/>
+    <Chrome tab="feed" detail={Boolean(tool)} sideNav/>
     {path === "#/feed/empty" ?
-      <main className="kit-feed-start">
-        <h1>Live Feed</h1>
-        <Button id="populate" variant="dark" size="md" onClick={() => location.hash = "#/feed/shoot"}>
-          Populate Placeholder Generations Shared to Feed
-        </Button>
+      <main className="kit-feed-start kit-side-layout">
+        <SideNav />
+        <div className="kit-side-main">
+          <h1>Live Feed</h1>
+          <Button id="populate" variant="dark" size="md" onClick={() => location.hash = "#/feed/shoot"}>
+            Populate Placeholder Generations Shared to Feed
+          </Button>
+        </div>
       </main>
-      : tool ? <Review key={tool.id} tool={tool} examples={examples}/>
-      : <Feed kit={kit} onOpen={openInputs}/>}
+      : tool ? <div className="kit-side-layout">
+          <SideNav />
+          <div className="kit-side-main">
+            <Review key={tool.id} tool={tool} examples={examples}/>
+          </div>
+        </div>
+      : <div className="kit-immersive">
+          <SideNav />
+          <Feed kit={kit} onOpen={openInputs}/>
+        </div>}
   </div>;
 }
 createRoot(document.getElementById("editor")).render(<Community/>);

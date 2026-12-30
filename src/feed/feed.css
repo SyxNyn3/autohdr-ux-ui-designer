@@ -426,3 +426,42 @@
   align-items: center;
   gap: 8px;
 }
+
+/* Property address: filter input and the clickable address under each post. */
+.kit-feed-address {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 13px;
+  padding: 9px 12px;
+  outline: none;
+}
+.kit-feed-address:focus {
+  border-color: rgba(99, 229, 212, 0.55);
+}
+.kit-feed-address::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+.kit-feed-address-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.kit-feed-address-link:hover {
+  color: #8eecdd;
+  text-decoration: underline;
+}
+.kit-feed-address-link {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
