@@ -397,6 +397,18 @@ closes them:
     video, whole listing). Sibling lookup uses `allFeedPosts` (the union
     across every category incl. stock samples) — `allPosts` alone missed
     the samples.json posts and the option never appeared for them.
+23. **Tag facets across the marketplace** (`CatalogBrowser.jsx`,
+    `catalog.css`) — Matt's scale worry ("20 twilights… a million
+    presets — how do people find what they want?") is answered with a
+    chip row above the results: every style/content tag a tool carries
+    ("Twilight", "Luxury Homes", "Speed Ramps", "Day to Night"…)
+    becomes a tappable facet, scoped to the selected category and
+    counted from the live catalog so chips always describe what's
+    actually there. Multi-select ANDs (`Cinematic` + `Day to Night` +
+    `Cars` correctly empties), resets on category/kind change, scrolls
+    sideways on phones, and hides itself when a kind has ≤2 tags
+    (photo models, whose only tags duplicate its tabs). Verified:
+    19 facets on Cinematic Movements, house-type facets on templates.
 
 ### Responsive breakpoint map (final)
 

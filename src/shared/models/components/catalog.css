@@ -87,3 +87,39 @@
 .kit-catalog-search button:hover {
   color: #fff;
 }
+
+/* Style-tag facets above the results grid. Chips scroll sideways on
+   narrow screens; active tags take the mint accent used elsewhere. */
+.kit-catalog-tags {
+  display: flex;
+  gap: 8px;
+  margin: -6px 0 16px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.kit-catalog-tags::-webkit-scrollbar {
+  display: none;
+}
+.kit-catalog-tag {
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12.5px;
+  line-height: 1;
+  padding: 8px 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.kit-catalog-tag:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+.kit-catalog-tag-on {
+  border-color: rgba(99, 229, 212, 0.55);
+  background: rgba(99, 229, 212, 0.14);
+  color: #9df0e4;
+}
