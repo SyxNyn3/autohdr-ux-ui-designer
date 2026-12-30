@@ -1,5 +1,10 @@
 # AutoHDR UI/UX design project
 
+> **Design submission notes:** [DESIGN-NOTES.md](DESIGN-NOTES.md) documents every
+> feature added on top of this starter — what it does, why it was designed that
+> way, and how it maps to the bounty. [COMPETITIVE-RESEARCH.md](COMPETITIVE-RESEARCH.md)
+> covers the market research behind the feature set.
+
 Give the ZIP or extracted folder to a coding agent with access to your computer. Agents should follow [AGENTS.md](AGENTS.md) first, open the design and put [the brief](BRIEF.md) in chat. If your agent needs a message, try “Read AGENTS.md and get me started.”
 
 To run it yourself, unzip the project and run `npm start` or `node preview.cjs` from this folder with Node 18 or newer. Keep that terminal open. Press Ctrl+C to stop. You can also double-click index.html without installing anything.

@@ -1,164 +1,207 @@
-# AutoHDR design kit — implementation notes
+# AutoHDR — design submission notes
 
-Everything the designer (or a reviewer) needs to know about what was built on
-top of the starter kit, why, and how it was verified. Read `BRIEF.md` for the
-challenge, `AGENTS.md` for the working rules, `COMPETITIVE-RESEARCH.md` for the
-market intel that drove the second round of features.
+What was designed and built on top of the starter kit, **why** each decision
+was made, and how it maps to the bounty. Read `BRIEF.md` for the challenge,
+`AGENTS.md` for the working rules, `WALKTHROUGH.md` for Matt Giacchetti's
+narration, and `COMPETITIVE-RESEARCH.md` for the market intel that drove the
+feature set.
 
-## Views and entry points
+## The two experiences
 
-| Route | Entry | Source |
-| --- | --- | --- |
-| Models marketplace / tool detail | `index.html#/CATEGORY` and `#/CATEGORY/ID` | `src/main.jsx` → `src/detail.jsx` |
-| Live feed | `index.html#/feed/CATEGORY` | `src/community.jsx` → `src/feed/index.jsx` |
-| Sample tool pages ("Try on my shoot" / Recreate) | `index.html?sample=1#/TYPE/ID` | `app.js` + `styles.css` (original kit, no build) |
+The bounty asks for two things, and everything below serves one of them:
 
-Build: `npm ci` once, then `npm run build` (esbuild → `editor.js`,
-`community.js`). `app.js`, `styles.css`, `editor-base.css`, `data.js` are
-static and need only a refresh. Preview: `npm start` (`preview.cjs`).
+1. **Tool pages** — a first-time visitor who tapped an ad link must be able to
+   tell *which photos to upload, in what order, and what they'll get out*,
+   without coaching, on a phone.
+2. **The live feed** — photographers share work, friends open the link, see
+   who shot it, hit Recreate, and the best creators climb a leaderboard over
+   time.
 
-## Round 1 — "which photos, in what order" + feed basics
+## Design principles
 
-### Tool detail pages (`src/detail.jsx`, `src/detail.css`, `src/tool-feed-map.json`)
+- **Housing-first.** Every asset in this kit is a house. The walkthrough
+  (04:28) describes a workflow that takes *a house photo plus the property
+  address* and computes the sun's axis for an accurate sunset video; the README
+  lists "an exterior and an address" as example inputs alongside numbers,
+  booleans and catalog links. So the address is treated as a first-class
+  field everywhere it appears — on posts, in filters, in publishing, in the
+  Library — not decoration.
+- **Show, don't tell.** For "which photos, in what order," the answer is a
+  numbered shot list synced to the creator's video, not a paragraph of
+  instructions. For "what will I get," it's the creator's example plus real
+  posts from other photographers.
+- **Honest simulation.** `AGENTS.md` requires uploads, generation,
+  authentication, billing and analytics to stay disabled. Every simulated
+  action says so in the UI ("Posting is simulated", "Preview a draft take"),
+  and every disabled control *looks* disabled — the kit's `demo-hint.js`
+  popup exists precisely because `aria-disabled` alone left buttons looking
+  clickable.
+- **Everything is reachable.** A persistent side rail carries the full site
+  nav on every view, including the two immersive full-screen shells (tool
+  detail and feed). Nothing a user accumulates — saved tools, recent views,
+  saved posts, published posts — is ever lost between pages; it all lives in
+  `localStorage`, the same pattern the kit already used for reactions.
+- **Deep links everywhere.** Filtered feeds, individual posts, tool-filtered
+  feeds and addresses are all shareable URLs — which is what makes the
+  "friend opens your link" half of the brief work.
 
-- **Shot list**: multi-input video presets show an ordered list of the exact
-  photos needed — number, creator example thumbnail ("Example" tag), slot
-  name, requirement. Clicking a card opens that slot's file picker.
-- **Numbered upload slots** so input order is unambiguous.
-- **Ribbon labels**: input photos inside the creator example are labelled with
-  their real slot names instead of generic "Input Photo".
-- **"View examples in the feed"** on every panel, deep-linking to
-  `#/feed/<type>?tool=<id>`. `src/tool-feed-map.json` maps 33 catalog ids to
-  feed ids (normalization: `model-true`→`true`, `clip-X`→`X`, `film-X`→`X`);
-  unmapped tools fall back to the category feed.
-- Playback sync uses `output.timeline` (`inputIndex`, `startSeconds`,
-  `endSeconds`) per `AGENTS.md` — the active input highlights as the creator
-  video plays.
+## Rules compliance
 
-### Sample/Recreate pages (`app.js`, `styles.css`)
+| Rule (`AGENTS.md` / `README.md`) | How it's honored |
+| --- | --- |
+| Keep uploads, processing, generation, auth, billing, analytics disabled | Browse Files, drop zones, cloud imports, Generate buttons, Sign In and Book a Demo all remain `aria-disabled` and now *look* disabled. The draft-preview modal is explicitly labeled simulated. |
+| "Remove `aria-disabled` when you make it work" | Publishing, Recreate, saving, creator profiles, search and filters were all made to actually work (client-side), so they carry no disabled state. |
+| Publishing / recognition / Recreate are "things to design" | All three are designed: composer publish flow, creator profiles + leaderboard, and the sample-page Recreate path. |
+| Don't invent the model pipeline, profiles or storefronts | No fake generation, no account system, no storefront. "Profiles" here means photographer recognition inside the feed, which the brief explicitly asks about ("how does a new photographer get noticed"). |
+| Files and simulated actions stay in the browser | All state is `localStorage`; media paths stay relative; nothing leaves the page. |
+| Preserve access to the examples | Every original example, comparison page and sample route still works; feed links were only added. |
 
-- Inputs numbered with slot names and **time ranges** where they appear
-  (decimal seconds for short clips, e.g. `1.5s–2.0s`).
-- **Click-to-seek / playback sync**: the source figure highlights at its cut;
-  clicking a source seeks the video.
-- "Posts made with this tool" feed links in sidebar, creator header and
+## Tool detail pages — "which photos, in what order"
+
+`src/detail.jsx`, `src/detail.css`, `src/tool-feed-map.json`
+
+- **Shot list.** Multi-input video presets show an ordered list of the exact
+  photos required — number, the creator's example thumbnail tagged "Example",
+  the slot name, and the requirement. Clicking a card opens that slot's file
+  picker. *Why:* the brief's core question is "which five photos do they
+  need?" — the shot list answers it at a glance, the way VideoTour.ai shows
+  detected rooms and BrightShot states the canonical order.
+- **Numbered upload slots** so input order is unambiguous even before the
+  shot list is read.
+- **Ribbon labels.** Input photos inside the creator example are labelled
+  with their real slot names ("First window view") instead of generic
+  "Input Photo".
+- **"View examples in the feed"** on every tool panel, deep-linking to
+  `#/feed/<type>?tool=<id>`. `tool-feed-map.json` maps 33 catalog ids to
+  feed ids across the `model-`/`clip-`/`film-`/bare-id spaces; unmapped tools
+  fall back to the category feed. *Why:* "View examples" must show posts made
+  with *that exact tool* — and it now does (Five Shot: 11 posts).
+- **Ratings in the header** (`QClayRating` + generation/edit counts). Cards
+  already showed ratings; the detail page — where the decision happens — did
+  not.
+- **Coverage checklist for templates.** Video-template panels show a shoot
+  guide ("exterior approach, entry, living areas, kitchen, bedrooms,
+  bathrooms, outdoor; 15–40 wide-angle photos") — the BrightShot-style
+  canonical-coverage hint, so a photographer knows if they have enough of the
+  right shots *before* uploading.
+- **Cost transparency.** "Credits are only charged when you generate. Draft
+  previews are free." — the no-surprise-pricing pattern from ListedReel and
+  VideoTour.ai.
+- **Simulated draft/reshoot preview.** "Preview a draft take" opens the
+  example output with **Reshoot** and **Approve take** — ListedReel's paid
+  "preview drafts + reshoot" mode, simulated per the kit rules.
+
+## Sample/Recreate pages — "try it on my shoot"
+
+`app.js`, `styles.css` (original kit files, no build step)
+
+- Inputs are **numbered with slot names and time ranges** showing where each
+  appears in the finished video (`1.5s–2.0s`, decimal precision for short
+  clips).
+- **Playback sync**: the source figure highlights as the video reaches its
+  cut (via `output.timeline` per `AGENTS.md`); clicking a source seeks the
+  video. *Why:* this is the literal answer to "can they put the photos in the
+  right order and see where each one appears" — the hardest part of the
+  brief.
+- "Posts made with this tool" feed links in the sidebar, creator header and
   outputs view.
 
-### Live feed (`src/feed/index.jsx`, `feed-data.js`, `feed.css`)
+## Marketplace, navigation and "my things"
 
-- **Tool filter**: dropdown on desktop, scrollable list in the mobile filter
-  sheet; deep-linkable via `?tool=`; ids normalized across the `model-`/`clip-`/
-  `film-` and bare-id spaces so one filter covers every post made with a tool.
-- **Rating filter** (Any / 4★+ / 3★+) and **date filter** apply to *every*
-  sort, not just "Highest Rated".
+`src/side-nav.jsx`, `src/sidebar.css`, `src/library.jsx`, `src/library-data.js`,
+`src/library.css`, `src/chrome.jsx`, `src/chrome.css`,
+`src/shared/models/components/CatalogBrowser.jsx`, `src/app/edit/_components/EditLanding.jsx`
+
+- **Persistent side rail.** The five create destinations plus My Library
+  live in a sticky, collapsible sidebar (desktop ≥768px) instead of horizontal
+  tabs that scrolled away. Collapse persists in `localStorage`; icons keep
+  the collapsed rail readable. Mobile keeps the horizontal tabs and the
+  in-progress-upload guard. *Why:* the audit found the tabs disappeared on
+  scroll — the exact complaint that started this round.
+- **Full site nav in the rail.** Studio (create tabs + Library), Explore
+  (Live Feed), Company (Listings, Automations, Pricing, API, Knowledge,
+  Contact, Support) and Account (Book a Demo, Sign In) groups. Company/Account
+  render disabled — they don't exist in the offline kit, but a real nav shows
+  where things live. `Chrome`'s `sideNav` flag removes the desktop top-menu
+  destinations wherever a rail exists.
+- **Immersive-view offset.** The tool detail page and live feed are
+  `position: fixed` shells; the rail floats left and they shift right via
+  `html[data-side-nav]` (268px open / 108px collapsed, synced from the rail's
+  collapse state).
+- **My Library** (`#/library`) — three shelves: **Saved tools**,
+  **Recently viewed** (auto-recorded, deduped, capped at 12), **Saved posts**.
+  All in `localStorage` under `autohdr-library-v1`. Saved posts store a
+  render-ready snapshot because feed fixtures only exist in the community
+  bundle. *Why:* the kit gave users no way to keep track of anything they
+  liked — the audit's biggest gap.
+- **Save actions** — "Save to My Library" on every tool panel; bookmark
+  button in feed post actions.
+- **Catalog search** — field above every grid filtering by tool name,
+  summary, creator and card author, with a query-aware empty state. 33+
+  tools and 130+ posts needed a text path besides category tabs.
+- **Chrome polish** — `aria-disabled` controls now *look* disabled (they
+  previously rendered identically to working buttons, which read as broken);
+  Library added to desktop + mobile menus; dock pill handles the route;
+  consistent icon-button hover feedback.
+
+## Live feed — sharing, filtering, recognition
+
+`src/feed/index.jsx`, `src/feed/feed-data.js`, `src/feed/feed.css`,
+`src/feed/publish-data.js`, `src/feed/FeedDropdown.jsx`, `src/feed/FeedMediaView.jsx`
+
+- **Tool filter** — dropdown on desktop, scrollable list in the mobile filter
+  sheet, deep-linkable via `?tool=`; ids normalized across catalog/feed id
+  spaces so one filter covers every post made with a tool.
+- **Rating and date filters** apply to *every* sort, not just "Highest Rated".
 - **Active-filter chips** under the toolbar, each dismissible.
-- **Leaderboard modal** (trophy button): score = likes + star ratings, local
+- **`sampleShares` wired in** — each tool's ten fictional customer posts were
+  never rendered; `buildPosts` now includes them, so tool-filtered feeds have
+  real volume (Five Shot went 1 → 11 posts; Video Presets 130 posts). This is
+  what makes rankings, long lists and "other photographers' work" real.
+- **Leaderboard modal** (trophy button) — score = likes + star ratings, local
   reactions count; "This week" / "All time" spans; "New" badge for creators in
-  their first week.
-- **`sampleShares` wired in**: each tool's ten fictional customer posts
-  (`tool.sampleShares`, referencing example assets by `assetId`) were never
-  rendered — `buildPosts` now includes them, so tool-filtered feeds have real
-  volume (Five Shot went 1 → 11 posts; Video Presets 130 posts).
+  their first week. *Why:* the brief asks how a new photographer gets noticed
+  today and what makes creators want to climb a year from now — the week/all-
+  time split plus the New badge answers both.
+- **"Featured this week" spotlight** — top of the leaderboard: highest-scoring
+  post inside the demo week with a View button deep-linking via `?post=`.
+  Mirrors AutoHDR's real weekly-post mechanic (10% recurring commission +
+  subscription discounts for approved weekly posts).
+- **Creator profiles** — clicking a photographer's avatar or name opens a
+  modal with all their posts across every feed category (kit posts plus stock
+  samples via the `allFeedPosts` union), leaderboard rank, score and New
+  badge; click-through to any post. Works from the feed page and full viewer.
+- **Publish flow** (`publish-data.js`) — Share opens a composer sheet in the
+  Instagram/CapCut pattern: media preview with a "Made with …" tool chip,
+  editable caption, and a **property address field**. "Post to feed" shows a
+  simulated Posting… state then a "You're live" panel with a View in feed deep
+  link; "Copy link" still works alongside. Published posts persist in
+  `localStorage` (`autohdr-published-v1`, capped at 50), render as author
+  "You" with their caption, keep working "Try on my shoot" links through the
+  copied media snapshot, top the Newest sort (under the pinned Featured post),
+  and appear in creator profiles, the address filter and saved posts.
+  *Why:* `AGENTS.md` names publishing as a thing to design; the composer
+  pattern is how Instagram and CapCut handle it, and the address field makes
+  publishing housing-native.
 
-## Round 2 — competitive-research features
+## The housing/address system
 
-Driven by `COMPETITIVE-RESEARCH.md` (BoxBrownie, BrightShot, VideoTour.ai,
-ListedReel, ListingWiz, CapCut, FilterGrade, PresetScout, Luminar, plus
-AutoHDR's real creator program: 10% recurring commission + subscription
-discounts for approved weekly posts; creator models cost 2–5 credits).
+Cross-cutting, because it's the product's domain:
 
-1. **Coverage checklist for templates** — video-template panels show a
-   shoot guide ("exterior approach, entry, living areas, kitchen, bedrooms,
-   bathrooms, outdoor; 15–40 wide-angle photos"), the BrightShot-style
-   canonical coverage hint.
-2. **Ratings on the detail header** — `QClayRating` under the tool title with
-   generation/edit counts (catalog `rating`/`ratingCount` already existed;
-   cards had them, the detail page did not).
-3. **"Featured this week" spotlight** — top of the leaderboard modal: the
-   highest-scoring post inside the demo week, with thumbnail, creator, score,
-   and a **View** button that deep-links to the post via `?post=` (new
-   `jumpToPost` picks the feed category that actually lists the post).
-   Mirrors the real program's weekly-post mechanic.
-4. **Simulated draft/reshoot preview** — "Preview a draft take" button on every
-   panel opens a modal with the example output, **Reshoot** ("Re-shooting this
-   take…" → fresh take) and **Approve take**. Explicitly labelled simulated —
-   the ListedReel "preview drafts + reshoot" pattern without real generation.
-5. **Cost transparency** — "Credits are only charged when you generate. Draft
-   previews are free." under the generate button (no-surprise pricing).
-
-## Round 3 — navigation, "my things", and discovery
-
-Driven by a full-site navigation audit: the kit had no place for a user's own
-accumulations, dead-end creator identities, no search, and marketplace tabs
-that scrolled away.
-
-1. **Persistent side rail** (`src/side-nav.jsx`, `src/sidebar.css`) — the five
-   create destinations (New Upload, Photo Models, Video Templates, Photo
-   Presets, Video Presets) plus My Library live in a sticky, collapsible
-   sidebar on desktop (≥768px) instead of the horizontal tabs that disappeared
-   on scroll. Collapse state persists in `localStorage`; icons keep the
-   collapsed rail readable. Mobile keeps the horizontal `Tabs` (with the
-   in-progress-upload guard preserved). Shared by the marketplace landing and
-   My Library so nav never vanishes between them.
-2. **My Library** (`src/library.jsx`, `src/library.css`, `src/library-data.js`,
-   route `#/library`) — three shelves: **Saved tools**, **Recently viewed**
-   (auto-recorded on every tool visit, deduped, capped at 12), **Saved posts**.
-   All state in `localStorage` under `autohdr-library-v1`, same pattern as feed
-   reactions. Saved posts store a render-ready snapshot because feed fixtures
-   only exist in the community bundle.
-3. **Save actions** — "Save to My Library" toggle on every tool panel
-   (`src/detail.jsx`) and a bookmark button in feed post actions
-   (`src/feed/index.jsx` `FeedActions`).
-4. **Creator profiles** — clicking a photographer's avatar or name in the feed
-   opens a profile modal: their posts across *all* feed categories (kit posts
-   plus stock samples via the new `allFeedPosts` union), leaderboard rank,
-   score, "New" badge, and click-through to any post. Works from both the feed
-   page and the full viewer.
-5. **Catalog search** (`CatalogBrowser.jsx`, `catalog.css`) — search field
-   above the grid filtering by tool name, summary, creator and display-card
-   author; shows a query-aware empty state.
-6. **Chrome polish** (`src/chrome.css`) — `aria-disabled` controls now *look*
-   disabled (they previously rendered identically to working buttons), Library
-   added to desktop + mobile menus, dock pill handles the library route, and
-   header/dock icon buttons got consistent hover feedback.
-
-## Round 4 — everything in the side menu + housing/address layer
-
-1. **Full site nav in the rail** (`src/side-nav.jsx`, `src/chrome.jsx`,
-   `src/main.jsx`, `src/community.jsx`, `src/sidebar.css`) — the rail now
-   carries every top-menu destination in three groups: **Studio** (the five
-   create tabs + My Library), **Explore** (Live Feed), **Company** (Listings,
-   Automations, Pricing, API, Knowledge, Contact, Support) and **Account**
-   (Book a Demo, Sign In). Company/Account entries render disabled — they
-   don't exist in the offline kit, but a real nav shows where they live.
-   `Chrome` takes a `sideNav` flag that removes the desktop top-menu
-   destinations wherever a rail exists. The rail now also appears on the two
-   immersive fixed-shell views — tool detail (`.dt-page`) and the live feed —
-   which shift right via `html[data-side-nav]` offsets (268px open / 108px
-   collapsed, synced from the rail's collapse state). Feed empty state and
-   comparison review pages use the normal `kit-side-layout` flow.
-2. **Housing/address functionality** (`src/feed/index.jsx`, `feed.css`,
-   `src/library.jsx`, `src/library.css`) — every post's property address is
-   now a first-class filter:
-   - The address under each post's creator line is a button that filters the
-     feed to that address (works in the page feed and the full viewer).
-   - The filter sheet has an **Address** search field (street, neighborhood
-     or city — substring match on `post.address`); the filter is deep-linkable
-     as `?address=` and shows as a dismissible "Address: …" chip.
-   - Saved-post snapshots and creator-profile post rows display the address,
-     and My Library's Saved posts shelf shows it too.
-3. **Publish flow** (`src/feed/publish-data.js`, `src/feed/index.jsx`,
-   `feed.css`) — the Share sheet is now a composer in the Instagram/CapCut
-   pattern: media preview with a "Made with …" tool chip, editable caption,
-   and a **property address field** (prefilled, feeds the address filter —
-   matching the walkthrough's house-photo + address workflow). "Post to feed"
-   shows a simulated Posting… state, then a "You're live" panel with a View in
-   feed deep link. Published posts persist in `localStorage`
-   (`autohdr-published-v1`, capped at 50), render as author "You" with their
-   caption under the identity block, keep working "Try on my shoot" links via
-   the copied media snapshot, top the Newest sort (under the pinned Featured
-   post), and show up in creator profiles and the address filter. Copy link
-   still works alongside posting. Clearly labeled simulated — nothing uploads.
+- Every post carries `address` (shoot name or title in the fixtures).
+- The address under each post's creator line is a **button** that filters the
+  feed to that property — in the page feed and the full viewer.
+- The filter sheet has an **Address** search field (street, neighborhood or
+  city — substring match); deep-linkable as `?address=`; dismissible
+  "Address: …" chip.
+- The publish composer has an **editable address field** — a post's location
+  is chosen at share time, like Instagram's location tag.
+- Address displays in saved-post snapshots, creator-profile rows and My
+  Library's Saved posts shelf.
+- *Why:* the walkthrough's signature example is "a photo of a house and the
+  address of the house"; a feed where every post is tagged to its property is
+  the housing-native version of Instagram's location tag — and it makes
+  "show me everything at 840 Cedar Lane" a one-click question.
 
 ## Bounty demands checklist
 
@@ -168,23 +211,36 @@ that scrolled away.
 | Cover photo models, photo presets, video templates, video presets | Done — `detail.jsx` handles all four |
 | Creator's example + what other photographers made | Done — Examples/Outputs tabs + feed links; `sampleShares` populate "other photographers" |
 | "View examples" → posts made with that exact tool | Done — `?tool=` deep links, verified 11 posts for Five Shot |
-| Feed: share a photo, video or entire shoot | Done — all post types render; Share copies a deep link |
+| Feed: share a photo, video or entire shoot | Done — all post types render; composer posts locally, copy link shares |
 | Friend opens it, sees who shot it, hits Recreate | Done — creator name/avatar/"Sample" badge, "Try on my shoot" → sample page |
-| Filter by tool, rating and time | Done — all three, deep-linkable, chips |
+| Filter by tool, rating and time | Done — all three, deep-linkable, chips (plus address) |
 | New photographer noticed today | Done — leaderboard "New" badge, Featured-this-week spotlight |
-| Climb the leaderboard a year from now | Done — all-time span, score = likes + ratings, local reactions persist in `localStorage` |
+| Climb the leaderboard a year from now | Done — all-time span, score = likes + ratings, local reactions persist |
 | Phone and desktop | Done — verified at ~460px and desktop widths |
-| Vertical recording: room for affiliate's face | Done — mobile feed page keeps `padding-bottom: 190px` + `env(safe-area-inset-bottom)` clear of media; identity/actions/dots sit above that zone (`editor-base.css` ~line 5361–5386) |
-| Simulate uploads/results with included files | Done — all uploads/generation/auth/billing disabled per `AGENTS.md` |
+| Vertical recording: room for affiliate's face | Done — mobile feed keeps ~190px + safe-area clear of media; identity/actions/dots sit above that zone |
+| Simulate uploads/results with included files | Done — uploads/generation/auth/billing stay disabled per `AGENTS.md`; publish/draft/library are labeled simulations |
 | One public link, no sign-in | **Pending** — needs deployment (GitHub Pages once the repo is public, or any static host) |
+
+## Verification performed
+
+- `npm run build` clean after every round; both bundles regenerated.
+- Browser-verified live: shot lists and numbered slots, playback sync and
+  click-to-seek, all four categories, tool/rating/date/address filters and
+  chips, leaderboard + spotlight deep link, creator profiles, save/bookmark →
+  Library round-trip, catalog search, sidebar collapse persistence, immersive
+  offsets on detail + feed, composer publish → "You're live" → `?post=pub-…`
+  deep link, address filter isolating a published post, localStorage
+  persistence across reloads.
+- Mobile widths (~460px) checked on feed, detail and marketplace; the
+  affiliate-face safe area preserved.
 
 ## Known limits (by design)
 
-- Recreate ends at the simulated sample page; publishing a *new* feed post
-  from your own upload stays disabled (kit rule: keep uploads simulated). The
-  friend-opens-the-link direction is covered by the share deep link.
+- Publishing snapshots existing kit media under "You" — a post made from a
+  *real user upload* stays impossible because uploads themselves are disabled
+  by the rules. The composer says so.
 - Ratings on detail pages come from `catalog.json`/`display.json`; they are
-  not yet wired to live feed reactions.
+  not wired to live feed reactions.
 - The repo is ~500 MB of media (largest file 26 MB) — fine for GitHub, but the
   first push will be slow. `node_modules` is gitignored; rebuild with
   `npm ci && npm run build` after cloning.
