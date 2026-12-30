@@ -1,11 +1,12 @@
 "use client";
 import { useRouter, useSearchParams } from "@/routing";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/shared/components/Button";
 import { Tabs } from "@/shared/components/Tabs";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { ChevronRightIcon } from "@/shared/icons/ChevronRightIcon";
 import { ListingCreateTour } from "@/offline";
+import { confirmHidingUploadProgress } from "@/fixtures";
 import { resolveCatalogOption } from "@/shared/models/config/catalog-navigation";
 import {
   resolveCatalogSort
@@ -19,6 +20,8 @@ import {
 import { useEditLandingTabMotion } from "../_hooks/useEditLandingTabMotion";
 import s from "./EditLanding.styles";
 import { CatalogBrowser } from "@/shared/models/components/CatalogBrowser";
+import { SideNav } from "../../../side-nav";
+
 function EditLanding() {
   const params = useSearchParams();
   const router = useRouter();
@@ -35,7 +38,7 @@ function EditLanding() {
   useEditLandingTabMotion(
     navigationRef,
     EDIT_LANDING_TABS.findIndex((tab) => tab.id === selected.id),
-    !inMobileCategory
+    !inMobileCategory && isMobile
   );
   const navigate = (tab, nextCategory, nextSort = sort) => {
     router.push(
@@ -45,21 +48,37 @@ function EditLanding() {
       }
     );
   };
+  // Same guard the horizontal Tabs applied: leaving New Upload mid-edit asks
+  // before hiding in-progress upload progress.
+  const pickTab = (tab) => {
+    if (selected.id === "upload" && tab !== "upload" && !confirmHidingUploadProgress()) return;
+    navigate(tab);
+  };
+  const content = selected.kind ? <CatalogBrowser
+    key={selected.kind}
+    kind={selected.kind}
+    category={category}
+    hasCategory={Boolean(categoryOption)}
+    onCategory={(next) => navigate(selected.id, next)}
+    sort={sort}
+    onSort={(next) => navigate(selected.id, category, next)}
+  /> : <ListingCreateTour className={s.upload} hideHeadingOnMobile />;
   return <main className={s.landing} data-edit-landing>
-      <nav
+      {isMobile ? <>
+        <nav
     ref={navigationRef}
     className={`${s.navigation} ${inMobileCategory ? s.categoryNavigation : ""}`}
     aria-label="Create a listing"
   >
-        {inMobileCategory ? <Button
+          {inMobileCategory ? <Button
     variant="glass"
     size="md"
     className="grad-move h-10 gap-2 px-4 text-sm"
     onClick={() => navigate(selected.id, null)}
   >
-            <ChevronRightIcon className="size-4 rotate-180" />
-            {selected.kind === "templates" ? "View All Video Templates" : `Back to ${selected.label}`}
-          </Button> : <Tabs
+              <ChevronRightIcon className="size-4 rotate-180" />
+              {selected.kind === "templates" ? "View All Video Templates" : `Back to ${selected.label}`}
+            </Button> : <Tabs
     tabs={EDIT_LANDING_TABS.map(({ id, label }) => ({ id, label }))}
     value={selected.id}
     onChange={(tab) => {
@@ -69,16 +88,14 @@ function EditLanding() {
     containerClassName="w-fit"
     itemClassName="max-md:px-2 max-md:text-sm max-[380px]:px-1! max-[380px]:text-[13px]!"
   />}
-      </nav>
-      {selected.kind ? <CatalogBrowser
-    key={selected.kind}
-    kind={selected.kind}
-    category={category}
-    hasCategory={Boolean(categoryOption)}
-    onCategory={(next) => navigate(selected.id, next)}
-    sort={sort}
-    onSort={(next) => navigate(selected.id, category, next)}
-  /> : <ListingCreateTour className={s.upload} hideHeadingOnMobile />}
+        </nav>
+        {content}
+      </> : <div className="kit-side-layout">
+        <SideNav selectedId={selected.id} onPick={pickTab} />
+        <div className="kit-side-main">
+          {content}
+        </div>
+      </div>}
     </main>;
 }
 export {

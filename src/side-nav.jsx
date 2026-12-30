@@ -1,0 +1,78 @@
+import { useState } from "react";
+import { ChevronRightIcon } from "@/shared/icons/ChevronRightIcon";
+import { EDIT_LANDING_TABS } from "@/app/edit/_config/edit-landing";
+import "./sidebar.css";
+
+// One consistent stroke icon per destination so the collapsed rail still
+// reads at a glance.
+const SIDE_ICONS = {
+  upload: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+  ),
+  "photo-models": (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
+  ),
+  "video-templates": (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg>
+  ),
+  "photo-presets": (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 18 5-5 3 3 3.5-3.5 4 4"/></svg>
+  ),
+  "video-presets": (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h12a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H4z"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>
+  ),
+  library: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+  ),
+};
+
+const COLLAPSED_KEY = "autohdr-side-collapsed";
+
+// Persistent rail shared by the marketplace landing and My Library: the five
+// create destinations plus Library stay pinned while content scrolls, and the
+// collapse state persists across visits.
+export function SideNav({ selectedId, onPick }) {
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem(COLLAPSED_KEY) === "1"; } catch { return false; }
+  });
+  const toggle = () =>
+    setCollapsed((value) => {
+      const next = !value;
+      try { localStorage.setItem(COLLAPSED_KEY, next ? "1" : "0"); } catch { /* session only */ }
+      return next;
+    });
+  const item = (id, label, icon, href) => {
+    const current = href ? location.hash.split("?")[0] === href : selectedId === id;
+    const inner = (
+      <>
+        {icon}
+        <span className="kit-side-label">{label}</span>
+      </>
+    );
+    return href ? (
+      <a key={id} className="kit-side-item" href={href} aria-current={current ? "page" : undefined}>{inner}</a>
+    ) : (
+      <button key={id} type="button" className="kit-side-item" aria-current={current ? "page" : undefined} onClick={() => onPick(id)}>{inner}</button>
+    );
+  };
+  return (
+    <aside className="kit-side" data-collapsed={collapsed} aria-label="Create destinations">
+      <div className="kit-side-head">
+        <span className="kit-side-title">Studio</span>
+        <button
+          type="button"
+          className="kit-side-toggle"
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+          onClick={toggle}
+        >
+          <ChevronRightIcon />
+        </button>
+      </div>
+      <nav>
+        {EDIT_LANDING_TABS.map((tab) => item(tab.id, tab.label, SIDE_ICONS[tab.id], null))}
+        {item("library", "My Library", SIDE_ICONS.library, "#/library")}
+      </nav>
+    </aside>
+  );
+}

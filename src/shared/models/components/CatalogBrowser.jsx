@@ -31,10 +31,22 @@ function CatalogBrowser({
 }) {
   const isMobile = useMediaQuery("(max-width: 767px)");
   const [expandedFor, setExpandedFor] = useState("");
+  const [query, setQuery] = useState("");
   const selectedCategory = resolveCatalogOption(category, NEW_MODEL_CATEGORIES[kind])?.value ?? "all";
-  const selectionKey = `${kind}/${selectedCategory}/${sort}`;
+  const selectionKey = `${kind}/${selectedCategory}/${sort}/${query}`;
   const expanded = expandedFor === selectionKey;
-  const results = filterCatalogAssets(catalog, kind, selectedCategory, sort);
+  // Text search runs over the catalog entry and its display card so both the
+  // tool name and the credited creator match.
+  const needle = query.trim().toLowerCase();
+  const results = filterCatalogAssets(catalog, kind, selectedCategory, sort).filter((asset) => {
+    if (!needle) return true;
+    const displayAsset = catalogAsset(asset);
+    return [asset.title, asset.summary, asset.creator, displayAsset?.title, displayAsset?.author]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase()
+      .includes(needle);
+  });
   const showCategories = isMobile && kind !== "models" && !hasCategory;
   const visibleResults = isMobile || expanded ? results : results.slice(0, COLLAPSED_MODEL_COUNT);
   return <div className={s.contents}>
@@ -53,6 +65,19 @@ function CatalogBrowser({
     sort={sort}
     onSort={onSort}
   />}
+          <div className="kit-catalog-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={`Search ${familyLabels[kind].toLowerCase()} by name or creator`}
+              aria-label={`Search ${familyLabels[kind].toLowerCase()}`}
+            />
+            {query && (
+              <button type="button" aria-label="Clear search" onClick={() => setQuery("")}>×</button>
+            )}
+          </div>
           <section
     className={s.library}
     aria-label={`${familyLabels[kind]} examples`}
@@ -90,8 +115,8 @@ function CatalogBrowser({
                 </Button>
               </div>}
             {!results.length && <div className={s.empty}>
-                <h3>No looks match yet.</h3>
-                <p>Try another category.</p>
+                <h3>{needle ? `No ${familyLabels[kind].toLowerCase()} match “${query.trim()}”.` : "No looks match yet."}</h3>
+                <p>{needle ? "Try a different name or creator." : "Try another category."}</p>
                 <Button
     variant="glass"
     size="sm"

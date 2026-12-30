@@ -6,6 +6,13 @@ import { GlassBadge } from "@/shared/components/GlassBadge/GlassBadge";
 import { GlassTabs } from "@/shared/components/GlassTabs";
 import { Modal } from "@/shared/components/Modal";
 import { QClayRating } from "@/shared/components/QClayRating";
+import { useSyncExternalStore } from "react";
+import {
+  readLibrary,
+  recordRecentTool,
+  subscribeLibrary,
+  toggleSavedTool,
+} from "./library-data";
 import { ChevronRightIcon } from "@/shared/icons/ChevronRightIcon";
 import { CloseIcon } from "@/shared/icons/CloseIcon";
 import TOOL_FEED_MAP from "./tool-feed-map.json";
@@ -443,6 +450,8 @@ function Panel({ asset, member, tab, onBack, change, open, selected, remove }) {
     video = asset.kind === "video";
   const [muted, mute] = useState(true);
   const [draftOpen, setDraftOpen] = useState(false);
+  const library = useSyncExternalStore(subscribeLibrary, readLibrary, readLibrary);
+  const saved = Boolean(library.savedTools[asset.id]);
   const title = member?.title || asset.title,
     image = member?.image || asset.poster,
     clip = member?.playSrc || asset.video;
@@ -600,6 +609,14 @@ function Panel({ asset, member, tab, onBack, change, open, selected, remove }) {
       <button type="button" className="dt-draftbtn" onClick={() => setDraftOpen(true)}>
         Preview a draft take
       </button>
+      <button
+        type="button"
+        className={saved ? "dt-save dt-save-on" : "dt-save"}
+        aria-pressed={saved}
+        onClick={() => toggleSavedTool(asset, tab)}
+      >
+        {saved ? "Saved to My Library" : "Save to My Library"}
+      </button>
       <p className="dt-cost">Credits are only charged when you generate. Draft previews are free.</p>
       <a className="dt-feedlink" href={feedHref}>
         View examples in the feed
@@ -742,6 +759,11 @@ function Workspace({ asset: initialAsset, member: initialMember, tab, onBack }) 
     pick(next);
   }
   const key = asset.id + ":" + member.key;
+  // Every tool visit lands on the Library "Recently viewed" shelf.
+  useEffect(() => {
+    recordRecentTool(asset, member, tab);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asset.id, member?.key, tab]);
   return (
     <main
       ref={scroll}

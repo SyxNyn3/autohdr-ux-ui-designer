@@ -9,8 +9,8 @@ const base = "inline-flex items-center justify-center whitespace-nowrap [transit
 const phone = [base, "gap-3", glass, "size-9 shrink-0 rounded-10 grad-white-5 md:size-10 grad-spin glass-shadow-7 outline -outline-offset-1 outline-white/12 backdrop-blur-sm", nav+"phoneControl"].join(" ");
 const dark = base+" rounded-4xl grad-spin grad-border bg-white/4 text-white grad-white-1 before:p-0.5 before:opacity-20 hover:bg-white/12";
 const unavailable = { "aria-disabled": true, tabIndex: 0 };
-const desktopLinks = ["Contact", "Automations", "Pricing", "API", "Feed", "Models"];
-const menuLinks = ["API", "Models", "Listings", "Pricing", "Knowledge", "Contact", "Support", "Live Feed"];
+const desktopLinks = ["Contact", "Automations", "Pricing", "API", "Feed", "Models", "Library"];
+const menuLinks = ["API", "Models", "Listings", "Pricing", "Knowledge", "Contact", "Support", "Live Feed", "Library"];
 
 function Listings() {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round" className="size-6 shrink-0 text-mint drop-shadow-[0_0_6px_rgba(48,212,241,0.55)]">
@@ -31,7 +31,7 @@ function Brand({desktop, feed}) {
   </div>;
 }
 
-function Destinations({mobile, onChoose, feed}) {
+function Destinations({mobile, onChoose, feed, library}) {
   const item = mobile
     ? "grad-border isolate block rounded-2xl body-text-18-24 shadow-none grad-glass-1 before:opacity-0 before:[--angle:45deg]"
     : "shrink-0 body-text-16-20 text-white/60 transition-colors duration-300 hover:text-white";
@@ -44,6 +44,8 @@ function Destinations({mobile, onChoose, feed}) {
       {(mobile ? menuLinks : desktopLinks).map(name => <li key={name} className={item}>
         {name === "Models"
           ? <a className={link} href="#/photo-models" onClick={onChoose}>Models</a>
+          : name === "Library"
+            ? <a className={link} aria-current={library ? "page" : undefined} href="#/library" onClick={onChoose}>Library</a>
           : (name === "Feed" || name === "Live Feed")
             ? <a className={link} aria-current={feed ? "page" : undefined} href="#/feed/shoot" onClick={onChoose}>{name}</a>
             : <span role="link" className={link} {...unavailable}>{name}</span>}
@@ -61,10 +63,14 @@ function AccountButtons({mobile}) {
   </div>;
 }
 
-function Dock({hidden, feed}) {
+function Dock({hidden, feed, library}) {
+  // The sliding pill marks the active destination; Library owns no dock slot,
+  // so it parks off the left edge instead of lighting up Home.
+  const pill = feed ? "translateX(200%)" : library ? "translateX(-100%)" : "translateX(0)";
+  const homeCurrent = !feed && !library;
   return <nav data-mobile-bottom-nav="true" aria-label="Main navigation" hidden={hidden} className={glass+" "+dock+"nav"}>
-    <span aria-hidden="true" className={"grad-border bg-white/10 glass-shadow-6 grad-glass-4 before:opacity-50 "+dock+"selection"} style={feed ? {transform:"translateX(200%)"} : undefined} />
-    <a aria-current={feed ? undefined : "page"} aria-label="Home" draggable={false} href="#/upload" className={dock+"link"+(feed ? "" : " "+dock+"active")}>
+    <span aria-hidden="true" className={"grad-border bg-white/10 glass-shadow-6 grad-glass-4 before:opacity-50 "+dock+"selection"} style={{transform:pill}} />
+    <a aria-current={homeCurrent ? "page" : undefined} aria-label="Home" draggable={false} href="#/upload" className={dock+"link"+(homeCurrent ? " "+dock+"active" : "")}>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m3.5 10 8.5-7 8.5 7v9a2 2 0 0 1-2 2H15v-7H9v7H5.5a2 2 0 0 1-2-2z" /></svg>
     </a>
     <button type="button" aria-label="Camera" {...unavailable} className={dock+"link"}>
@@ -128,6 +134,7 @@ function RisingStars() {
 
 export function Chrome({tab, detail}) {
   const feed = tab === "feed";
+  const library = tab === "library";
   const [open, setOpen] = useState(false);
   const toggle = useRef(null);
   const menu = useRef(null);
@@ -170,7 +177,7 @@ export function Chrome({tab, detail}) {
     <header data-site-header="true" className={"fixed top-6 right-0 left-0 z-110 flex items-center justify-between px-4 xl:px-6 "+nav+"header"}>
       <button type="button" aria-label="Listings" {...unavailable} className={phone+" focus-visible:ring-1 focus-visible:ring-mint/60 "+nav+"phoneListings"}><Listings /></button>
       <Brand feed={feed} />
-      <Destinations feed={feed} />
+      <Destinations feed={feed} library={library} />
       <div className={"absolute top-1/2 left-1/2 xs:body-text-20-24 body-text-16-20 font-medium tracking-3 text-white text-nowrap kit-brand "+nav+"centerSlot shrink-0 xl:max-[1280px]:static xl:max-[1280px]:mx-4 xl:max-[1280px]:transform-none!"}>
         <Brand desktop feed={feed} />
       </div>
@@ -183,13 +190,13 @@ export function Chrome({tab, detail}) {
         </span>
       </button>
     </header>
-    <Dock hidden={open || Boolean(detail)} feed={feed} />
+    <Dock hidden={open || Boolean(detail)} feed={feed} library={library} />
     <div ref={menu} id="mobile-navigation-menu" aria-hidden={!open} inert={!open} className={"fixed inset-0 z-100 flex h-screen transform-gpu justify-center bg-black px-4 pt-19 pb-6 backface-hidden will-change-transform xl:hidden "+nav+"menuOverlay"}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-hidden before:absolute before:top-0 before:left-1/2 before:-z-10 before:h-[220vh] before:w-60 before:-translate-x-1/2 before:bg-radial-[at_50%_0%] before:from-teal/90 before:to-transparent before:to-60%">
         {open && <RisingStars />}
       </div>
       <div className={"mx-auto flex h-full max-h-[calc(100dvh-100px)] w-full max-w-100 flex-col justify-between "+nav+"menuContents"}>
-        <div className="space-y-6"><Destinations mobile feed={feed} onChoose={()=>setOpen(false)} /></div>
+        <div className="space-y-6"><Destinations mobile feed={feed} library={library} onChoose={()=>setOpen(false)} /></div>
         <AccountButtons mobile />
       </div>
     </div>

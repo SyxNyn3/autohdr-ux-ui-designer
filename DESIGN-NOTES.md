@@ -86,6 +86,42 @@ discounts for approved weekly posts; creator models cost 2–5 credits).
 5. **Cost transparency** — "Credits are only charged when you generate. Draft
    previews are free." under the generate button (no-surprise pricing).
 
+## Round 3 — navigation, "my things", and discovery
+
+Driven by a full-site navigation audit: the kit had no place for a user's own
+accumulations, dead-end creator identities, no search, and marketplace tabs
+that scrolled away.
+
+1. **Persistent side rail** (`src/side-nav.jsx`, `src/sidebar.css`) — the five
+   create destinations (New Upload, Photo Models, Video Templates, Photo
+   Presets, Video Presets) plus My Library live in a sticky, collapsible
+   sidebar on desktop (≥768px) instead of the horizontal tabs that disappeared
+   on scroll. Collapse state persists in `localStorage`; icons keep the
+   collapsed rail readable. Mobile keeps the horizontal `Tabs` (with the
+   in-progress-upload guard preserved). Shared by the marketplace landing and
+   My Library so nav never vanishes between them.
+2. **My Library** (`src/library.jsx`, `src/library.css`, `src/library-data.js`,
+   route `#/library`) — three shelves: **Saved tools**, **Recently viewed**
+   (auto-recorded on every tool visit, deduped, capped at 12), **Saved posts**.
+   All state in `localStorage` under `autohdr-library-v1`, same pattern as feed
+   reactions. Saved posts store a render-ready snapshot because feed fixtures
+   only exist in the community bundle.
+3. **Save actions** — "Save to My Library" toggle on every tool panel
+   (`src/detail.jsx`) and a bookmark button in feed post actions
+   (`src/feed/index.jsx` `FeedActions`).
+4. **Creator profiles** — clicking a photographer's avatar or name in the feed
+   opens a profile modal: their posts across *all* feed categories (kit posts
+   plus stock samples via the new `allFeedPosts` union), leaderboard rank,
+   score, "New" badge, and click-through to any post. Works from both the feed
+   page and the full viewer.
+5. **Catalog search** (`CatalogBrowser.jsx`, `catalog.css`) — search field
+   above the grid filtering by tool name, summary, creator and display-card
+   author; shows a query-aware empty state.
+6. **Chrome polish** (`src/chrome.css`) — `aria-disabled` controls now *look*
+   disabled (they previously rendered identically to working buttons), Library
+   added to desktop + mobile menus, dock pill handles the library route, and
+   header/dock icon buttons got consistent hover feedback.
+
 ## Bounty demands checklist
 
 | Demand | Status |

@@ -37,3 +37,53 @@
 @container (width < 134px) {
   .kit-mobile-rating { column-gap: 4px; font-size: 10px; }
 }
+
+/* Text search above the catalog grid. */
+.kit-catalog-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 18px;
+  padding: 0 14px;
+  height: 44px;
+  max-width: 460px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  color: rgba(255, 255, 255, 0.55);
+}
+.kit-catalog-search:focus-within {
+  border-color: rgba(99, 229, 212, 0.5);
+}
+.kit-catalog-search svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.kit-catalog-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+}
+.kit-catalog-search input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+.kit-catalog-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.kit-catalog-search button {
+  border: none;
+  background: none;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.kit-catalog-search button:hover {
+  color: #fff;
+}

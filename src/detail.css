@@ -1318,3 +1318,26 @@
 .kit-card-rating {
   margin-top: 8px;
 }
+
+/* Save-to-Library toggle under the draft preview button. */
+.dt-save {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 16px;
+  border: 1px solid #63e5d433;
+  border-radius: 14px;
+  background: transparent;
+  color: #8eecdd;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.dt-save:hover {
+  background: #63e5d414;
+}
+.dt-save-on {
+  background: #63e5d41;
+  color: #b7fff4;
+}

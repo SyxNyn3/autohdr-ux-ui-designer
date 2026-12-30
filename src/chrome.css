@@ -25,3 +25,18 @@
     inset: -4px;
   }
 }
+
+/* Disabled chrome controls must look disabled — aria-disabled alone left
+   them visually identical to working buttons, which read as broken nav. */
+[data-site-header] [aria-disabled="true"],
+[data-site-header] [aria-disabled="true"]:hover,
+#mobile-navigation-menu [aria-disabled="true"],
+[data-mobile-bottom-nav] [aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+[data-site-header] button:not([aria-disabled="true"]):hover,
+[data-mobile-bottom-nav] a:hover,
+[data-mobile-bottom-nav] button:not([aria-disabled="true"]):hover {
+  filter: brightness(1.12);
+}

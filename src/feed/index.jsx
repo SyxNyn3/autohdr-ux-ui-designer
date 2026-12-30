@@ -14,6 +14,11 @@ import {
   subscribeLocalFeed,
   updateFeedReaction,
 } from "./feed-data";
+import {
+  readLibrary,
+  subscribeLibrary,
+  toggleSavedPost,
+} from "../library-data";
 import "./feed.css";
 const FEED_DAY_MS = 864e5;
 function readLocation() {
@@ -50,6 +55,15 @@ function Feed({ kit, onOpen }) {
   const [route, setRoute] = useState(readLocation);
   const { category, post: initialPostId, media: initialMediaId } = route;
   const allPosts = useMemo(() => buildPosts(kit), [kit]);
+  // Creator profiles cover every post a photographer has anywhere in the
+  // feed — kit posts plus the stock samples, which live outside allPosts.
+  const allFeedPosts = useMemo(() => {
+    const seen = new Map();
+    for (const item of FEED_CATEGORIES)
+      for (const post of postsForCategory(allPosts, item.value))
+        if (!seen.has(post.id)) seen.set(post.id, post);
+    return [...seen.values()];
+  }, [allPosts]);
   const base = useMemo(() => postsForCategory(allPosts, category), [allPosts, category]);
   const FEED_SAMPLE_DAY = Math.max(...base.map((post) => post.publishedAt));
   // Tools that actually produced posts in this category, for the tool filter.
@@ -105,6 +119,7 @@ function Feed({ kit, onOpen }) {
   const [ratingFilter, setRatingFilter] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [boardOpen, setBoardOpen] = useState(false);
+  const [creatorName, setCreatorName] = useState("");
   const [active, setActive] = useState("");
   const [viewer, setViewer] = useState(null);
   const reactions = useSyncExternalStore(subscribeLocalFeed, readFeedReactions, readFeedReactions);
@@ -361,6 +376,7 @@ function Feed({ kit, onOpen }) {
                 active={!viewer && !filtersOpen && activeIndex === i}
                 initialMediaId={post.id === initialPostId ? initialMediaId : undefined}
                 onOpen={(index) => setViewer({ post: decorate(post), index })}
+                onCreator={setCreatorName}
               />
             )}
           </article>
@@ -484,6 +500,10 @@ function Feed({ kit, onOpen }) {
             post={viewer.post}
             initialIndex={viewer.index}
             onClose={() => setViewer(null)}
+            onCreator={(name) => {
+              setViewer(null);
+              setCreatorName(name);
+            }}
           />
         </Modal>
       )}
@@ -492,6 +512,17 @@ function Feed({ kit, onOpen }) {
           posts={allPosts}
           onClose={() => setBoardOpen(false)}
           onJump={jumpToPost}
+        />
+      )}
+      {creatorName && (
+        <CreatorProfile
+          name={creatorName}
+          posts={allFeedPosts}
+          onClose={() => setCreatorName("")}
+          onJump={(post) => {
+            setCreatorName("");
+            jumpToPost(post);
+          }}
         />
       )}
     </section>
@@ -643,7 +674,86 @@ function Leaderboard({ posts, onClose, onJump }) {
     </Modal>
   );
 }
-function FeedPage({ post, mobile, active, initialMediaId, onOpen }) {
+// Creator profile — clicking a photographer's name or avatar opens their
+// work: every post they made, their leaderboard rank and whether they're new.
+// This is the "get noticed" loop made visible: a new photographer can see
+// exactly where they stand and what to post next.
+function CreatorProfile({ name, posts, onClose, onJump }) {
+  const reactions = useSyncExternalStore(subscribeLocalFeed, readFeedReactions, readFeedReactions);
+  const sampleDay = Math.max(...posts.map((post) => post.publishedAt));
+  const weekAgo = sampleDay - 7 * FEED_DAY_MS;
+  const mine = posts
+    .filter((post) => post.creatorName === name)
+    .sort((a, b) => b.publishedAt - a.publishedAt);
+  const totals = new Map();
+  for (const post of posts) {
+    const reaction = reactions[post.id] ?? {};
+    const score =
+      post.likes +
+      Number(Boolean(reaction.liked)) +
+      post.rating * post.ratingCount +
+      (reaction.rating ?? 0);
+    totals.set(post.creatorName, (totals.get(post.creatorName) || 0) + score);
+  }
+  const ranked = [...totals.entries()].sort((a, b) => b[1] - a[1]);
+  const rank = ranked.findIndex(([entry]) => entry === name) + 1;
+  const score = totals.get(name) || 0;
+  const first = mine.length ? Math.min(...mine.map((post) => post.publishedAt)) : 0;
+  const avatar = mine.find((post) => post.avatar)?.avatar;
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      className="w-[min(480px,94vw)]"
+      contentClassName="kit-feed-board p-6 text-white"
+    >
+      <div className="kit-feed-board-head">
+        <div className="kit-creator-head">
+          {avatar ? (
+            <img src={avatar} alt="" className="kit-feed-board-avatar" />
+          ) : (
+            <span className="kit-feed-board-avatar kit-feed-board-avatar-text">
+              {name.slice(0, 1)}
+            </span>
+          )}
+          <div>
+            <h2 className="kit-creator-title">
+              {name}
+              {first >= weekAgo && <em className="kit-feed-board-new">New</em>}
+            </h2>
+            <p className="kit-feed-board-sub">
+              {mine.length} {mine.length === 1 ? "post" : "posts"}
+              {rank > 0 ? ` · #${rank} on the leaderboard` : ""}
+              {` · ${Math.round(score)} pts`}
+            </p>
+          </div>
+        </div>
+        <Button variant="glass" size="icon" aria-label="Close profile" onClick={onClose}>
+          ×
+        </Button>
+      </div>
+      <ol className="kit-creator-posts">
+        {mine.map((post) => (
+          <li key={post.id}>
+            <button type="button" className="kit-creator-post" onClick={() => onJump(post)}>
+              {post.media[0]?.src ? (
+                <img src={post.media[0].src} alt="" loading="lazy" />
+              ) : (
+                <span className="kit-creator-post-fallback">▶</span>
+              )}
+              <span className="kit-creator-post-body">
+                <strong>{post.title}</strong>
+                <small>{new Date(post.publishedAt).toLocaleDateString()}</small>
+              </span>
+            </button>
+          </li>
+        ))}
+        {!mine.length && <li className="kit-feed-board-empty">No posts yet.</li>}
+      </ol>
+    </Modal>
+  );
+}
+function FeedPage({ post, mobile, active, initialMediaId, onOpen, onCreator }) {
   const [index, setIndex] = useState(0);
   const pages = useRef(null);
   const pageSize = mobile ? 1 : 6;
@@ -790,7 +900,7 @@ function FeedPage({ post, mobile, active, initialMediaId, onOpen }) {
           </nav>
         </>
       )}
-      <FeedIdentity post={post} mediaIndex={Math.min(index * pageSize, post.media.length - 1)} />
+      <FeedIdentity post={post} mediaIndex={Math.min(index * pageSize, post.media.length - 1)} onCreator={onCreator} />
       <FeedActions
         post={post}
         mediaIndex={mobile ? Math.min(index, post.media.length - 1) : void 0}
@@ -798,28 +908,41 @@ function FeedPage({ post, mobile, active, initialMediaId, onOpen }) {
     </>
   );
 }
-function FeedIdentity({ post, mediaIndex }) {
+function FeedIdentity({ post, mediaIndex, onCreator }) {
   const media = post.media[mediaIndex];
   return (
     <div className={s.identity}>
       <div className={s.identityRow}>
-        {post.avatar ? (
-          <img src={post.avatar} alt="" className={s.avatar} />
-        ) : (
-          <span className={s.avatar}>{post.creatorName.slice(0, 1)}</span>
-        )}
+        <button
+          type="button"
+          className={s.creatorHit + " kit-creator-hit"}
+          aria-label={"View " + post.creatorName + "'s profile"}
+          onClick={() => onCreator?.(post.creatorName)}
+        >
+          {post.avatar ? (
+            <img src={post.avatar} alt="" className={s.avatar} />
+          ) : (
+            <span className={s.avatar}>{post.creatorName.slice(0, 1)}</span>
+          )}
+        </button>
         <div className={s.names}>
-          <span className={s.creatorLine}>
-            {post.creatorName}
-            {post.sample && (
-              <small
-                className={s.sampleBadge}
-                title="Sample profile, address and activity. Real example media."
-              >
-                Sample
-              </small>
-            )}
-          </span>
+          <button
+            type="button"
+            className={s.creatorName + " kit-creator-name"}
+            onClick={() => onCreator?.(post.creatorName)}
+          >
+            <span className={s.creatorLine}>
+              {post.creatorName}
+              {post.sample && (
+                <small
+                  className={s.sampleBadge}
+                  title="Sample profile, address and activity. Real example media."
+                >
+                  Sample
+                </small>
+              )}
+            </span>
+          </button>
           <a href={media.href}>{media.assetName}</a>
         </div>
         <Button as="a" href={media.href} variant="glass" size="sm" className={s.tryButton}>
@@ -840,6 +963,8 @@ function FeedIdentity({ post, mediaIndex }) {
 function FeedActions({ post, mediaIndex }) {
   const reactions = useSyncExternalStore(subscribeLocalFeed, readFeedReactions, readFeedReactions);
   const reaction = reactions[post.id] ?? {};
+  const library = useSyncExternalStore(subscribeLibrary, readLibrary, readLibrary);
+  const postSaved = Boolean(library.savedPosts[post.id]);
   const [shareOpen, setShareOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState("");
@@ -883,6 +1008,31 @@ function FeedActions({ post, mediaIndex }) {
         <button type="button" aria-label="Share photoshoot" onClick={() => setShareOpen(true)}>
           <ShareIcon />
           <span>Share</span>
+        </button>
+        <button
+          type="button"
+          aria-label={postSaved ? "Remove from My Library" : "Save to My Library"}
+          aria-pressed={postSaved}
+          className={postSaved ? "kit-feed-bookmark kit-feed-bookmark-on" : "kit-feed-bookmark"}
+          onClick={() =>
+            toggleSavedPost({
+              id: post.id,
+              title: post.title,
+              creatorName: post.creatorName,
+              avatar: post.avatar,
+              thumb: post.media[mediaIndex ?? 0]?.src,
+              href:
+                "#/feed/" +
+                post.shareCategory +
+                "?post=" +
+                encodeURIComponent(post.id),
+            })
+          }
+        >
+          <svg viewBox="0 0 24 24" fill={postSaved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 3h12v18l-6-4-6 4z" />
+          </svg>
+          <span>{postSaved ? "Saved" : "Save"}</span>
         </button>
       </div>
       <fieldset className={s.rating} aria-label="Rate this photoshoot">
@@ -943,7 +1093,7 @@ function FeedActions({ post, mediaIndex }) {
     </div>
   );
 }
-function FullViewer({ post, initialIndex, onClose }) {
+function FullViewer({ post, initialIndex, onClose, onCreator }) {
   const [index, setIndex] = useState(Math.max(0, Math.min(post.media.length - 1, initialIndex)));
   const filmstrip = useRef(null);
   useEffect(() => {
@@ -1019,7 +1169,7 @@ function FullViewer({ post, initialIndex, onClose }) {
         )}
       </div>
       <div className={s.viewerFooter}>
-        <FeedIdentity post={post} mediaIndex={index} />
+        <FeedIdentity post={post} mediaIndex={index} onCreator={onCreator} />
         <FeedActions post={post} mediaIndex={index} />
       </div>
       <nav ref={filmstrip} className={s.filmstrip} aria-label="Photoshoot filmstrip">
