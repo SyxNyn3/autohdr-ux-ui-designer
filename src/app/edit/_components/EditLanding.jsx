@@ -21,7 +21,6 @@ import { useEditLandingTabMotion } from "../_hooks/useEditLandingTabMotion";
 import s from "./EditLanding.styles";
 import { CatalogBrowser } from "@/shared/models/components/CatalogBrowser";
 import { SideNav } from "../../../side-nav";
-import { BinaryHouse } from "../../../binary-house";
 
 function EditLanding() {
   const params = useSearchParams();
@@ -65,9 +64,11 @@ function EditLanding() {
     sort={sort}
     onSort={(next) => navigate(selected.id, category, next)}
   /> : <>
-    {/* "Zeros and ones turn into a house" — the signed-out homepage motion,
-        recreated above the upload zone. */}
-    <div className="binary-hero" aria-hidden="true"><BinaryHouse /></div>
+    {/* The real signed-out homepage hero (autohdr.com "zeros and ones turn
+        into a house" intro), pulled from their CDN as a local asset. */}
+    <div className="binary-hero" aria-hidden="true">
+      <video src="./media/autohdr-hero.mp4" autoPlay muted loop playsInline preload="auto" />
+    </div>
     <ListingCreateTour className={s.upload} hideHeadingOnMobile />
   </>;
   return <main className={s.landing} data-edit-landing>

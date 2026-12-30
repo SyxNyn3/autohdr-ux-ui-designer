@@ -187,26 +187,27 @@
   }
 }
 
-/* "Zeros and ones turn into a house" hero above the New Upload dropzone.
-   Matches the upload tour's column width at every breakpoint. */
+/* The real autohdr.com homepage hero video above the New Upload dropzone.
+   16:9 like the source asset; matches the upload column width per breakpoint. */
 .binary-hero {
   width: calc(100% - 80px);
   max-width: 1000px;
-  height: clamp(200px, 36vh, 360px);
+  aspect-ratio: 16 / 9;
   margin: 32px auto 0;
   border-radius: 24px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.02);
 }
-.binary-hero canvas {
+.binary-hero video {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 @media (max-width: 1023px) {
   .binary-hero { width: calc(100% - 48px); }
 }
 @media (max-width: 767px) {
-  .binary-hero { width: calc(100% - 32px); height: clamp(180px, 30vh, 280px); }
+  .binary-hero { width: calc(100% - 32px); }
 }
